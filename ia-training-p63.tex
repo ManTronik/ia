@@ -1,0 +1,349 @@
+\documentclass[11pt, a4paper, oneside]{book}
+
+% ------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+% Style des blocs de code
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codekey}{RGB}{0,0,180}
+\definecolor{codestr}{RGB}{163,21,21}
+\lstdefinestyle{terminal}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  language=bash,
+  showstringspaces=false
+}
+\lstdefinestyle{python}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  language=Python,
+  keywordstyle=\color{codekey}\bfseries,
+  stringstyle=\color{codestr},
+  showstringspaces=false
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Formation LLM : installation et premiere generation de texte}
+}
+
+\title{
+  \vspace{-2cm}
+  {\Huge\bfseries Formation aux LLM}\\[0.5cm]
+  {\Large Installation de l'environnement virtuel et première génération de texte avec GPT-2}\\[1cm]
+  {\large Manu MARCON}\\[0.3cm]
+  {\large \today}
+}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ==================================================================
+\chapter{Mise en place de l'environnement virtuel}
+% ==================================================================
+
+\section{Le problème rencontré}
+
+Lors de la première exécution du script \texttt{ia-p63.py}, l'import de
+\texttt{GPT2LMHeadModel} échouait avec le message :
+\begin{quote}\ttfamily\small
+GPT2LMHeadModel requires PyTorch >= 2.6, but PyTorch was not found or an
+older version is installed.
+\end{quote}
+
+Cause : la version de \texttt{transformers} installée est trop récente pour
+la version de \texttt{torch} présente. Les paquets \texttt{torch},
+\texttt{transformers} et leurs dépendances doivent rester cohérents entre eux.
+
+\section{Création de l'environnement virtuel}
+
+Un environnement virtuel (\textit{venv}) isole les paquets Python du projet
+du Python global du système, ce qui évite les conflits de versions.
+
+\begin{lstlisting}[style=terminal]
+cd ~/syncData/dev/dev-python/ia
+python3.12 -m venv .venv
+source .venv/bin/activate
+\end{lstlisting}
+
+Une fois la venv activée (le prompt affiche \texttt{(.venv)}), on installe
+les paquets :
+
+\begin{lstlisting}[style=terminal]
+pip install --upgrade torch transformers
+\end{lstlisting}
+
+Une installation fraîche laisse \texttt{pip} résoudre automatiquement les
+versions compatibles (NumPy, \texttt{huggingface\_hub}, \texttt{kernels}, etc.).
+
+\section{Vérification de la cohérence des versions}
+
+\begin{lstlisting}[style=terminal]
+python -c "import torch, transformers, numpy; \
+print(torch.__version__, transformers.__version__, numpy.__version__)"
+\end{lstlisting}
+
+La commande doit afficher un \texttt{torch} $\geq$ 2.6, un
+\texttt{transformers} récent et un NumPy $\geq$ 2.0.
+
+\section{Erreurs intermédiaires rencontrées}
+
+\subsection{NumPy 1.x / NumPy 2.x}
+
+Message : \og A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 \fg{}. Un vieux \texttt{torch} (compilé contre NumPy 1.x)
+cohabitait avec un NumPy 2.5 trop récent. Solution : tout mettre à jour
+ensemble dans la venv (ou, à l'inverse, tout aligner vers le bas avec
+\texttt{numpy<2} et \texttt{transformers<4.55}).
+
+\subsection{huggingface\_hub trop ancien}
+
+Message : \texttt{cannot import name 'IncompleteSnapshotError' from
+'huggingface\_hub.errors'}. Le paquet \texttt{kernels}, exigé par
+\texttt{transformers}, nécessitait un \texttt{huggingface\_hub} plus récent.
+Résolu par la mise à jour globale :
+
+\begin{lstlisting}[style=terminal]
+pip install --upgrade torch transformers huggingface_hub numpy
+\end{lstlisting}
+
+\section{Repartir d'une venv propre (si besoin)}
+
+\begin{lstlisting}[style=terminal]
+deactivate
+rm -rf .venv
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install torch transformers
+\end{lstlisting}
+
+% ==================================================================
+\chapter{Le script de génération de texte}
+% ==================================================================
+
+\section{Le code}
+
+\begin{lstlisting}[style=python]
+from transformers import GPT2Tokenizer, GPT2LMHeadModel
+
+tokenizer = GPT2Tokenizer.from_pretrained('gpt2')
+model = GPT2LMHeadModel.from_pretrained('gpt2')
+
+input_text = "The future of AI is"
+input_ids = tokenizer.encode(input_text, return_tensors='pt')
+
+outputs = model.generate(input_ids, max_length=50)
+generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+print(generated_text)
+\end{lstlisting}
+
+\section{Explication ligne par ligne}
+
+\begin{itemize}
+  \item \texttt{GPT2Tokenizer} : le \og traducteur \fg{} qui convertit le
+        texte en nombres (tokens) et inversement. Un LLM ne traite jamais
+        directement du texte.
+  \item \texttt{GPT2LMHeadModel} : le modèle GPT-2 lui-même, environ 548~Mo
+        au premier téléchargement (mis en cache ensuite).
+  \item \texttt{tokenizer.encode(..., return\_tensors='pt')} : convertit le
+        prompt en tenseur PyTorch (\texttt{pt} = PyTorch).
+  \item \texttt{model.generate(..., max\_length=50)} : génère des tokens un
+        par un jusqu'à 50 tokens \emph{au total}, prompt inclus. Chaque
+        nouveau token est réinjecté dans le modèle pour prédire le suivant.
+  \item \texttt{tokenizer.decode(..., skip\_special\_tokens=True)} :
+        reconvertit les tokens en texte lisible, sans les tokens techniques.
+\end{itemize}
+
+\section{Sortie du script}
+
+Voici la sortie observée lors de l'exécution :
+
+\begin{lstlisting}[style=terminal]
+(.venv) manu.marcon@macnuBook ia % python3 ia-p63.py
+
+config.json: 100%|####################| 665/665 [00:00<00:00, 474kB/s]
+model.safetensors: 100%|############| 548M/548M [00:33<00:00, 16.4MB/s]
+generation_config.json: 100%|#######| 124/124 [00:00<00:00, 423kB/s]
+The attention mask and the pad token id were not set. As a consequence,
+you may observe unexpected behavior. Please pass your input's
+`attention_mask` to obtain reliable results.
+Setting `pad_token_id` to `eos_token_id`:50256 for open-end generation.
+The attention mask is not set and cannot be inferred from input because
+pad token is same as eos token. As a consequence, you may observe
+unexpected behavior. Please pass your input's `attention_mask` to obtain
+reliable results.
+The future of AI is uncertain. The future of AI is uncertain.
+
+The future of AI is uncertain. The future of AI is uncertain.
+
+The future of AI is uncertain. The future of AI is uncertain.
+
+The future
+\end{lstlisting}
+
+On y voit les trois phases de l'exécution : le téléchargement du modèle
+(config, poids \texttt{model.safetensors}, configuration de génération),
+les avertissements sur le \texttt{attention\_mask} (traités au
+chapitre~\ref{chap:ameliorations}), puis le texte généré, répétitif.
+
+\section{Pourquoi GPT-2 répète-t-il \og The future of AI is uncertain \fg{} ?}
+
+GPT-2 est un modèle de 2019, petit (124 millions de paramètres), entraîné
+sur du texte web brut et \emph{sans instruction} : il ne fait que continuer
+statistiquement le texte, il ne sait pas répondre à une question.
+
+Par défaut, \texttt{generate} utilise le décodage glouton : il choisit
+toujours le token le plus probable. Le résultat est donc déterministe et
+tourne vite en boucle, d'où la répétition.
+
+% ==================================================================
+\chapter{Améliorations du script}\label{chap:ameliorations}
+% ==================================================================
+
+\section{Supprimer les avertissements}
+
+Les warnings sur \texttt{attention\_mask} et \texttt{pad\_token\_id}
+viennent du fait que GPT-2 n'a pas de token de padding. Correction :
+
+\begin{lstlisting}[style=python]
+tokenizer.pad_token = tokenizer.eos_token
+
+input_ids = tokenizer.encode(input_text, return_tensors='pt')
+attention_mask = (input_ids != tokenizer.pad_token_id).long()
+
+outputs = model.generate(
+    input_ids,
+    attention_mask=attention_mask,
+    max_new_tokens=40,
+    pad_token_id=tokenizer.eos_token_id,
+)
+\end{lstlisting}
+
+\section{Obtenir des textes variés : l'échantillonnage}
+
+\begin{lstlisting}[style=python]
+outputs = model.generate(
+    input_ids,
+    attention_mask=attention_mask,
+    max_new_tokens=40,
+    pad_token_id=tokenizer.eos_token_id,
+    do_sample=True,     # tire les tokens au hasard au lieu du plus probable
+    top_k=50,           # limite le tirage aux 50 tokens les plus probables
+    temperature=0.8,    # < 1 : plus conservateur ; > 1 : plus creatif
+)
+\end{lstlisting}
+
+Avec \texttt{do\_sample=True}, chaque exécution produit un texte différent
+et moins répétitif. \texttt{max\_new\_tokens=40} est plus intuitif que
+\texttt{max\_length} : il ne compte que les tokens générés.
+
+% ==================================================================
+\chapter{Gestion des messages d'avertissement et du logging}
+% ==================================================================
+
+Les messages vus dans la sortie du script (\texttt{attention mask not set},
+\texttt{Setting pad\_token\_id...}) ne passent pas par \texttt{print} mais
+par le module \texttt{logging} de Python. Deux approches complémentaires
+permettent de les traiter.
+
+\section{Supprimer la cause (recommandé)}
+
+Ces avertissements disparaissent s'ils fournissent au modèle ce qu'il
+demande : un token de padding et un masque d'attention.
+
+\begin{lstlisting}[style=python]
+from transformers import GPT2Tokenizer, GPT2LMHeadModel
+
+tokenizer = GPT2Tokenizer.from_pretrained('gpt2-large')
+model = GPT2LMHeadModel.from_pretrained('gpt2-large')
+tokenizer.pad_token = tokenizer.eos_token
+
+input_text = "The future of AI is"
+input_ids = tokenizer.encode(input_text, return_tensors='pt')
+attention_mask = (input_ids != tokenizer.pad_token_id).long()
+
+outputs = model.generate(
+    input_ids,
+    attention_mask=attention_mask,
+    max_new_tokens=40,
+    pad_token_id=tokenizer.eos_token_id,
+)
+print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+\end{lstlisting}
+
+\section{Rediriger le logging vers un fichier}
+
+Le module \texttt{logging} de la bibliothèque standard permet de diriger
+les messages vers un fichier plutôt que vers la console :
+
+\begin{lstlisting}[style=python]
+import logging
+
+logging.basicConfig(
+    filename='transformers.log',
+    level=logging.WARNING,   # WARNING et plus (INFO/DEBUG pour plus de detail)
+    format='%(asctime)s %(name)s %(levelname)s: %(message)s',
+)
+\end{lstlisting}
+
+Pour ne filtrer que les avertissements de génération :
+
+
+\begin{lstlisting}[style=python]
+logging.getLogger('transformers.generation.utils').setLevel(logging.ERROR)
+\end{lstlisting}
+
+Et pour faire taire complètement les messages d'avertissement de
+transformers :
+
+\begin{lstlisting}[style=python]
+from transformers.utils import logging as hf_logging
+hf_logging.set_verbosity_error()   # n'affiche plus que les erreurs
+\end{lstlisting}
+
+\section{Conseil}
+
+La première approche est à privilégier : les avertissements signalent un
+réel point d'attention (sans masque d'attention, le résultat peut être
+moins fiable). La journalisation dans un fichier devient précieuse pour
+les modèles plus volumineux ou les scripts d'entraînement, où une trace
+horodatée de tout est utile.
+
+\section{Pour aller plus loin}
+
+\begin{itemize}
+  \item Essayer des modèles plus gros : \texttt{gpt2-medium},
+        \texttt{gpt2-large} (même API, il suffit de changer le nom).
+  \item Comparer avec un modèle \emph{instruct} récent et conversationnel,
+        par exemple \texttt{Qwen/Qwen2.5-0.5B-Instruct}, qui sait répondre
+        aux questions contrairement à GPT-2.
+  \item Étudier les paramètres de décodage : \texttt{top\_p}
+        (\textit{nucleus sampling}), \texttt{repetition\_penalty}.
+\end{itemize}
+
+\end{document}
