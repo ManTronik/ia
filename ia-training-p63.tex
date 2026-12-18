@@ -346,4 +346,386 @@ horodatée de tout est utile.
         (\textit{nucleus sampling}), \texttt{repetition\_penalty}.
 \end{itemize}
 
+% ==================================================================
+\chapter{Travaux pratiques : classification de textes avec DistilBERT}
+\label{chap:pratique-classification}
+% ==================================================================
+
+\section{Objectif concret}
+
+Les chapitres précédents utilisaient GPT-2 pour \emph{générer} du texte.
+Cette partie présente un autre cas d'usage : \emph{classifier} une phrase.
+Le script \texttt{ia-p65.py} entraîne un modèle à distinguer deux classes,
+notées \texttt{0} et \texttt{1}. Par exemple, si les données ont été étiquetées
+dans ce sens, la classe~0 peut représenter un avis négatif et la classe~1 un
+avis positif.
+
+Le modèle utilisé est \texttt{distilbert-base-uncased}. Il est préentraîné,
+puis adapté aux données fournies : on parle d'\emph{affinage} ou de
+\emph{fine-tuning}. Le script ne crée donc pas un modèle depuis zéro.
+
+\section{Fichiers nécessaires}
+
+Le dossier de travail doit contenir les éléments suivants :
+
+\begin{lstlisting}[style=terminal]
+ia/
+|-- ia-p65.py
+|-- test_modele.py
+|-- train.csv
+|-- eval.csv
+`-- results/                 (cree par l'entrainement)
+\end{lstlisting}
+
+Les fichiers \texttt{train.csv} et \texttt{eval.csv} doivent se trouver dans
+le même dossier que \texttt{ia-p65.py}, sauf si leur chemin absolu est indiqué
+dans le script.
+
+\section{Préparer les données}
+
+Le fichier \texttt{train.csv} sert à entraîner le modèle. Voici un exemple de
+format, et non un jeu de données suffisant pour obtenir un modèle fiable :
+
+\begin{lstlisting}[style=terminal]
+text,labels
+"Ce produit est excellent",1
+"Je suis tres satisfait de mon achat",1
+"Je recommande ce produit",1
+"Ce produit est mauvais",0
+"Je suis decu par mon achat",0
+"Je ne recommande pas ce produit",0
+\end{lstlisting}
+
+Le fichier \texttt{eval.csv} utilise les deux mêmes colonnes et contient des
+exemples distincts de ceux de l'entraînement :
+
+\begin{lstlisting}[style=terminal]
+text,labels
+"Un tres bon produit",1
+"Une excellente experience",1
+"Un produit decevant",0
+"Une tres mauvaise experience",0
+\end{lstlisting}
+
+La colonne \texttt{text} contient la phrase et la colonne \texttt{labels}
+contient la classe attendue. Les guillemets permettent notamment de conserver
+les virgules dans le texte. Les exemples ci-dessus servent uniquement à
+vérifier que la chaîne de traitement fonctionne.
+
+\section{Entraîner le modèle}
+
+Le script \texttt{ia-p65.py} réalise les opérations suivantes :
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item charger le tokenizer et le modèle DistilBERT ;
+  \item lire les deux fichiers CSV avec la bibliothèque \texttt{datasets} ;
+  \item transformer les phrases en suites de tokens sur 128 positions au
+        maximum ;
+  \item entraîner le modèle pendant trois epochs, par groupes de huit
+        exemples ;
+  \item évaluer le modèle après chaque epoch ;
+  \item enregistrer le modèle final et le tokenizer dans
+        \texttt{results/final-model}.
+\end{enumerate}
+
+\subsection{Script d'entraînement utilisé}
+
+\begin{lstlisting}[style=python]
+from pathlib import Path
+
+from datasets import load_dataset
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    Trainer,
+    TrainingArguments,
+)
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_NAME = "distilbert-base-uncased"
+MAX_LENGTH = 128
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+model = AutoModelForSequenceClassification.from_pretrained(
+    MODEL_NAME,
+    num_labels=2,
+)
+
+dataset = load_dataset(
+    "csv",
+    data_files={
+        "train": str(BASE_DIR / "train.csv"),
+        "eval": str(BASE_DIR / "eval.csv"),
+    },
+)
+
+def tokenize_function(batch):
+    return tokenizer(
+        batch["text"],
+        truncation=True,
+        padding="max_length",
+        max_length=MAX_LENGTH,
+    )
+
+train_dataset = dataset["train"].map(
+    tokenize_function,
+    batched=True,
+)
+eval_dataset = dataset["eval"].map(
+    tokenize_function,
+    batched=True,
+)
+
+training_args = TrainingArguments(
+    output_dir=str(BASE_DIR / "results"),
+    eval_strategy="epoch",
+    save_strategy="epoch",
+    num_train_epochs=3,
+    per_device_train_batch_size=8,
+    per_device_eval_batch_size=8,
+    logging_steps=10,
+    report_to="none",
+)
+
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=train_dataset,
+    eval_dataset=eval_dataset,
+)
+
+trainer.train()
+
+final_model_dir = BASE_DIR / "results" / "final-model"
+trainer.save_model(str(final_model_dir))
+tokenizer.save_pretrained(str(final_model_dir))
+print(f"Modele enregistre dans : {final_model_dir}")
+\end{lstlisting}
+
+\subsection{Commandes d'exécution}
+
+Les commandes à exécuter sont les suivantes :
+
+\begin{lstlisting}[style=terminal]
+cd ~/syncData/dev/dev-python/ia
+source .venv/bin/activate
+python ia-p65.py
+\end{lstlisting}
+
+Si l'environnement virtuel est déjà actif et si le terminal est déjà dans le
+bon dossier, la seule commande nécessaire est :
+
+\begin{lstlisting}[style=terminal]
+python ia-p65.py
+\end{lstlisting}
+
+Lors de la première exécution, les poids du modèle sont téléchargés. Le
+terminal affiche ensuite notamment \texttt{loss}, \texttt{eval\_loss} et
+\texttt{epoch}. Les valeurs numériques dépendent des données et de
+l'initialisation : elles ne doivent pas être copiées depuis une autre
+exécution.
+
+\begin{itemize}
+  \item \texttt{loss} mesure l'erreur sur les lots d'entraînement ;
+  \item \texttt{eval\_loss} mesure l'erreur sur \texttt{eval.csv} ;
+  \item \texttt{epoch} indique la progression dans le jeu de données.
+\end{itemize}
+
+Une diminution de la loss ne suffit pas à démontrer que le modèle est bon,
+surtout lorsque le jeu de données est minuscule.
+
+\section{Où trouver le résultat de l'entraînement ?}
+
+Le dossier \texttt{results} contient les checkpoints intermédiaires et le
+modèle final :
+
+\begin{lstlisting}[style=terminal]
+results/
+|-- checkpoint-xxx/
+`-- final-model/
+\end{lstlisting}
+
+Le dossier \texttt{final-model} contient notamment la configuration et les
+poids du modèle, ainsi que les fichiers du tokenizer. Il peut être rechargé
+sans recommencer l'entraînement.
+
+\section{Tester le modèle sur de nouvelles phrases}
+
+Le fichier \texttt{test\_modele.py} charge le modèle sauvegardé et affiche sa
+prédiction pour plusieurs phrases :
+
+\begin{lstlisting}[style=python]
+from pathlib import Path
+
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+model_dir = Path(__file__).resolve().parent / "results" / "final-model"
+
+tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+model = AutoModelForSequenceClassification.from_pretrained(str(model_dir))
+model.eval()
+
+texts = [
+    "Ce produit est excellent",
+    "Je suis tres decu par mon achat",
+    "Je recommande ce produit",
+]
+
+inputs = tokenizer(
+    texts,
+    return_tensors="pt",
+    padding=True,
+    truncation=True,
+    max_length=128,
+)
+
+with torch.no_grad():
+    logits = model(**inputs).logits
+    probabilities = torch.softmax(logits, dim=1)
+    predictions = torch.argmax(probabilities, dim=1)
+
+label_names = {0: "negatif", 1: "positif"}
+
+for text, prediction, probs in zip(texts, predictions, probabilities):
+    predicted_label = prediction.item()
+    print(f"Texte : {text}")
+    print(f"Classe predite : {label_names[predicted_label]}")
+    print(f"Probabilite classe 0 : {probs[0].item():.2%}")
+    print(f"Probabilite classe 1 : {probs[1].item():.2%}")
+    print()
+\end{lstlisting}
+
+L'exécution se fait avec :
+
+\begin{lstlisting}[style=terminal]
+python test_modele.py
+\end{lstlisting}
+
+Le dictionnaire \texttt{label\_names} suppose que \texttt{0} signifie
+\og négatif \fg{} et \texttt{1} \og positif \fg{}. Il faut l'adapter à la
+signification réelle des labels dans les CSV. La classe prédite est celle qui
+obtient le score le plus élevé. Les pourcentages sont obtenus avec une
+function \texttt{softmax} ; ils ne constituent pas, à eux seuls, une preuve de
+fiabilité.
+
+\section{Afficher les courbes avec TensorBoard}
+
+Par défaut, le script utilise \texttt{report\_to="none"} : aucune courbe
+TensorBoard n'est enregistrée. Pour activer cette visualisation, il faut
+modifier \texttt{TrainingArguments} dans \texttt{ia-p65.py}, et non dans
+\texttt{test\_modele.py} :
+
+\begin{lstlisting}[style=python]
+training_args = TrainingArguments(
+    output_dir=str(BASE_DIR / "results"),
+    eval_strategy="epoch",
+    save_strategy="epoch",
+    num_train_epochs=3,
+    per_device_train_batch_size=8,
+    per_device_eval_batch_size=8,
+    logging_steps=10,
+    logging_dir=str(BASE_DIR / "logs"),
+    report_to=["tensorboard"],
+)
+\end{lstlisting}
+
+Il faut ensuite installer TensorBoard, relancer l'entraînement, puis ouvrir
+l'interface dans un second terminal :
+
+\begin{lstlisting}[style=terminal]
+python -m pip install tensorboard
+python ia-p65.py
+tensorboard --logdir logs
+\end{lstlisting}
+
+TensorBoard affiche une adresse locale, généralement
+\url{http://localhost:6006}. Si le premier terminal est occupé par
+TensorBoard, \texttt{Ctrl+C} permet de l'arrêter. Il n'est pas nécessaire de
+relancer l'entraînement pour consulter des journaux déjà enregistrés.
+
+\section{Erreurs rencontrées pendant la séance}
+
+\subsection{PyTorch absent ou version non disponible}
+
+Le message \og PyTorch was not found or an older version is installed \fg{}
+indique que le paquet attendu n'est pas disponible dans l'environnement
+actif. Lorsque \texttt{pip} ne propose que d'anciennes versions de
+\texttt{torch}, il faut vérifier la machine, la version de Python et
+l'architecture du paquet plutôt que répéter la même installation :
+
+\begin{lstlisting}[style=terminal]
+uname -m
+python --version
+python -m pip --version
+python -c "import sys; print(sys.executable)"
+\end{lstlisting}
+
+La dernière commande permet de vérifier que \texttt{python} et \texttt{pip}
+utilisent bien le même environnement virtuel.
+
+\subsection{Conflit entre NumPy et PyArrow}
+
+L'erreur \og pyarrow requires NumPy 2.0 or newer \fg{} est apparue après
+l'installation de NumPy~1.26.4 avec une version trop récente de PyArrow. Dans
+l'environnement de travaux pratiques, les paquets ont été alignés avec :
+
+\begin{lstlisting}[style=terminal]
+python -m pip install --upgrade "numpy==1.26.4" "pyarrow==16.1.0" "datasets==3.2.0" "transformers==4.46.3" "torch==2.2.2"
+\end{lstlisting}
+
+Ces versions correspondent à une solution rencontrée sur cette machine ; elles
+ne constituent pas une règle universelle. Sur une autre machine, il est
+préférable de laisser \texttt{pip} résoudre un ensemble récent et cohérent de
+paquets.
+
+\subsection{Avertissement concernant \texttt{kernels}}
+
+La commande \texttt{pip check} a signalé que \texttt{kernels~0.19.3} demandait
+une version de \texttt{huggingface\_hub} incompatible avec celle utilisée par
+la version de Transformers épinglée. Si ce paquet n'est pas utilisé par
+\texttt{ia-p65.py}, il peut être retiré de cet environnement avec :
+
+\begin{lstlisting}[style=terminal]
+python -m pip uninstall -y kernels
+python -m pip check
+\end{lstlisting}
+
+Il ne faut pas mettre à jour \texttt{huggingface\_hub} sans vérifier les
+contraintes de Transformers, sous peine de créer un nouveau conflit.
+
+\subsection{Fichier \texttt{train.csv} introuvable}
+
+L'erreur \texttt{FileNotFoundError} signifie que le script est correctement
+lancé, mais que le fichier de données est absent du chemin attendu. Il faut
+créer \texttt{train.csv} et \texttt{eval.csv} à côté du script, ou remplacer
+leurs chemins par des chemins absolus dans \texttt{data\_files}.
+
+\subsection{Absence de \texttt{report\_to} dans \texttt{test\_modele.py}}
+
+C'est normal : \texttt{report\_to} appartient à la configuration de
+l'entraînement. Le script de test se contente de charger le modèle et de
+calculer des prédictions.
+
+\section{Interpréter correctement le résultat}
+
+Les quelques phrases des exemples permettent de tester l'installation, les
+chargements, l'entraînement et la sauvegarde. Elles ne permettent pas
+d'évaluer sérieusement la qualité du classifieur. Pour obtenir un résultat
+exploitable, il faut :
+
+\begin{itemize}
+  \item utiliser un jeu de données beaucoup plus grand et représentatif ;
+  \item séparer les exemples d'entraînement, de validation et de test ;
+  \item vérifier que les labels ont tous la même signification ;
+  \item calculer des métriques comme l'accuracy et, si les classes sont
+        déséquilibrées, le F1-score ;
+  \item tester le modèle sur des phrases réellement nouvelles.
+\end{itemize}
+
+Enfin, \texttt{distilbert-base-uncased} est principalement adapté à l'anglais.
+Pour classifier du français, un modèle multilingue ou spécialement entraîné
+sur du français est préférable, puis il faut comparer ses résultats sur le
+même jeu de test.
+
 \end{document}
