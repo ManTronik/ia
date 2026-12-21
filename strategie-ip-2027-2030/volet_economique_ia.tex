@@ -191,190 +191,168 @@
 \end{frame}
 
 \begin{frame}[label=arbitrage-lpm65]
-  {12 - LPM-INFRA-65 : sortir du centre de coût sans client final}
+  {12 - LPM-INFRA-65 : centre de coût, arbitrage 2027}
 
   \vspace{-8pt}
   \retoursommaire
   \vspace{-6pt}
 
-  \begin{grafanapanel}[colframe=GrafanaRed,coltitle=black]{Constat économique}
+  \begin{grafanapanel}[colframe=GrafanaYellow,coltitle=black]{Décision demandée au management}
     {\color{white}\scriptsize
     \centering
-    \textbf{\color{GrafanaRed}628~k\texteuro{} investis --- 0~\texteuro{} de gains comptabilisés.}
-    Le mode tapis rouge a fluidifié le processus, pas démontré la création de valeur.\par}
+    \textbf{\color{GrafanaYellow}Quelles activités LPM-INFRA-65 faut-il poursuivre en 2027 ?}\\[2pt]
+    Ne pas reconduire un centre de coût par inertie : arbitrer activité par activité.\par}
   \end{grafanapanel}
 
   \vspace{3pt}
 
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      \begin{grafanapanel}[colframe=GrafanaRed,coltitle=black]{Îlots / Autom DS}
-        {\color{white}\tiny
-        \textbf{\color{GrafanaRed}Constat}\\
-        Pas de gain attendu sur la construction ou le refactoring ;
-        outils utilisés à la marge par peu de personnes.\\[3pt]
-        \textbf{\color{GrafanaOrange}Risque}\\
-        Sur-ingénierie, maintenance et complexité sans adoption.\\[3pt]
-        \textbf{\color{GrafanaGreen}Décision 2027}\\
-        Arrêter les nouveaux développements sauf obligation ou client
-        final avec gain documenté ; limiter le reste au run.
-        }
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaRed,coltitle=black]{LPM-65 : les coûts montent, les gains restent à zéro}
+        \centering
+        \begin{tikzpicture}[x=0.92cm,y=1cm,font=\tiny]
+          \foreach \y/\valeur in {0/0,0.6/200,1.2/400,1.8/600,2.4/800} {
+            \draw[GrafanaBorder,very thin] (0,\y) -- (5.35,\y);
+            \node[left,text=GrafanaText] at (0,\y) {\valeur};
+          }
+          \foreach \x/\annee in {0/2022,1/2023,2/2024,3/2025,4/2026,5/2027} {
+            \node[below,text=GrafanaText] at (\x,0) {\annee};
+          }
+          \draw[GrafanaRed,line width=1.2pt]
+            (0,0.33) -- (1,0.684) -- (2,0.984) --
+            (3,1.434) -- (4,1.884) -- (5,2.334);
+          \foreach \x/\y in {
+            0/0.33,1/0.684,2/0.984,3/1.434,4/1.884,5/2.334
+          } {
+            \fill[GrafanaRed] (\x,\y) circle (1.2pt);
+          }
+          \draw[GrafanaOrange,dashed,line width=1pt] (0,0.08) -- (5,0.08);
+          \node[anchor=west,text=GrafanaOrange] at (0.15,0.18)
+            {gains comptabilisés : 0~\texteuro};
+          \node[anchor=east,text=GrafanaRed,font=\scriptsize\bfseries] at (5.1,2.55)
+            {778~k\texteuro{} si reconduction en 2027};
+          \node[anchor=east,text=GrafanaRed] at (4.1,1.65)
+            {628~k\texteuro{} en 2026};
+          \node[above left,text=GrafanaText] at (0,2.4) {k\texteuro{} cumulés};
+        \end{tikzpicture}
+        {\tiny Hypothèse 2027 : 150~k\texteuro, comme en 2025--2026.\par}
       \end{grafanapanel}
     \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{grafanapanel}[colframe=GrafanaOrange,coltitle=black]{Routeurs legacy}
-        {\color{white}\tiny
-        \textbf{\color{GrafanaOrange}Constat}\\
-        Travaux élargis à l'analyse des routeurs, aux graphs as code
-        et à la qualité de données Grapa.\\[3pt]
-        \textbf{\color{GrafanaRed}Risque}\\
-        Investir sur un legacy appelé à disparaître, sans gain estimé.\\[3pt]
-        \textbf{\color{GrafanaGreen}Décision 2027}\\
-        Lot borné de 90 jours : sponsor, cas d'usage, baseline et gain net ;
-        sinon arrêt.
-        }
-      \end{grafanapanel}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Acquis à préserver}
-        {\color{white}\tiny
-        \textbf{\color{GrafanaBlue}Constat}\\
-        Le pipeline de P.~Labat a accéléré le passage des îlots en
-        dual-stack ; certaines briques sont réutilisables.\\[3pt]
-        \textbf{\color{GrafanaOrange}Risque}\\
-        Dispersion et maintenance de briques sans propriétaire.\\[3pt]
-        \textbf{\color{GrafanaGreen}Décision 2027}\\
-        Transférer les seuls acquis adoptés à la gouvernance IP / LPM-46,
-        avec indicateur d'usage.
-        }
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{LPM-46 : le recyclage doit atteindre le point mort}
+        \centering
+        \begin{tikzpicture}[x=0.92cm,y=1cm,font=\tiny]
+          \draw[GrafanaBorder] (0,0) -- (5.4,0);
+          \draw[GrafanaBorder] (0,0) -- (0,2.65);
+          \foreach \x/\volume in {0/0,1/1~000,2.5/2~500,5/5~000} {
+            \draw[GrafanaBorder] (\x,0.05) -- (\x,-0.05);
+            \node[below,text=GrafanaText] at (\x,-0.08) {\volume};
+          }
+          \foreach \y/\valeur in {0/0,1.2/50,2.4/100} {
+            \draw[GrafanaBorder,very thin] (0,\y) -- (5.2,\y);
+            \node[left,text=GrafanaText] at (0,\y) {\valeur};
+          }
+          \draw[GrafanaBlue,line width=1.2pt] (0,1.2) -- (5.1,1.2);
+          \node[anchor=west,text=GrafanaBlue] at (0.15,1.34)
+            {coût LPM-46 : 50~k\texteuro/an};
+          \draw[GrafanaGreen,line width=1.4pt] (0,0) -- (5,2.4);
+          \node[anchor=west,text=GrafanaGreen] at (2.85,2.15)
+            {valeur à 20~\texteuro/IPv4};
+          \draw[GrafanaYellow,dashed] (2.5,0) -- (2.5,1.2);
+          \fill[GrafanaYellow] (2.5,1.2) circle (2pt);
+          \node[align=center,text=GrafanaYellow,font=\scriptsize\bfseries] at (2.5,1.65)
+            {POINT MORT\\2~500 IPv4/an};
+          \node[below,text=GrafanaText] at (2.7,-0.55) {IPv4 recyclées / an};
+          \node[above left,text=GrafanaText] at (0,2.4) {k\texteuro/an};
+        \end{tikzpicture}
+        {\tiny Hors Cube, routeurs et valeur projet : ces gains abaissent le seuil.\par}
       \end{grafanapanel}
     \end{column}
   \end{columns}
 
   \vspace{3pt}
 
-  \begin{grafanapanel}[colframe=GrafanaYellow,coltitle=black]{Trois portes de financement pour tout nouveau lot}
-    {\color{white}\scriptsize
+  \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Trajectoire 2027 : Q8 d'abord, puis une ligne de produit IP}
     \centering
-    \textbf{\color{GrafanaBlue}1. Client} : sponsor et utilisateur final nommés
-    $\qquad$
-    \textbf{\color{GrafanaGreen}2. Valeur} : gain net annualisé $\geq$ coût complet du lot
-    $\qquad$
-    \textbf{\color{GrafanaOrange}3. Sortie} : cible, date et critère d'arrêt\par}
+    \begin{tikzpicture}[
+      font=\tiny,
+      etape/.style={
+        draw=GrafanaBorder,rounded corners=2pt,fill=GrafanaPanel,
+        align=center,text width=3.4cm,minimum height=1cm,
+        font=\scriptsize\bfseries
+      },
+      fleche/.style={draw=GrafanaBlue,line width=1pt,-{Latex[length=2mm]}}
+    ]
+      \node[etape,draw=GrafanaBlue,text=GrafanaBlue] (q8) at (0,0)
+        {Q8 --- IPAM Grapa\\[-1pt]{\tiny\color{GrafanaText}Fiabiliser la QD}};
+      \node[etape,draw=GrafanaGreen,text=GrafanaGreen] (q6) at (4.25,0)
+        {Q6 --- LPM-46\\[-1pt]{\tiny\color{GrafanaText}Récupérer et affecter les IPv4}};
+      \node[etape,draw=GrafanaPurple,text=GrafanaPurple] (produit) at (8.5,0)
+        {Ligne de produit IP\\[-1pt]{\tiny\color{GrafanaText}LPM-46 + LPM-65 arbitrée + IPAM Grapa}};
+      \draw[fleche] (q8) -- (q6);
+      \draw[fleche] (q6) -- (produit);
+    \end{tikzpicture}
+    {\tiny\color{GrafanaYellow}\bfseries
+    LPM-65 : poursuivre uniquement avec client final, gain net et propriétaire ;
+    sinon arrêter ou transférer.\par}
   \end{grafanapanel}
-
-  \vspace{3pt}
-  \centering
-  {\scriptsize\color{GrafanaYellow}\bfseries
-  Sans ces trois preuves à T+3 mois : arrêt, transfert ou run minimal.\par}
 \end{frame}
 
 \begin{frame}[label=vague-ia]
-  {13 - 2027 : l'IA déplace la création de valeur}
+  {13 - 2027 : l'IA éclaire le WHY et accélère le HOW}
 
   \vspace{-8pt}
   \retoursommaire
   \vspace{-6pt}
 
-  {\color{GrafanaBlue}\scriptsize Des vagues technologiques aux résultats mesurables\par}
-  \vspace{2pt}
-
-  \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=black]{Roadmap 2020--2027 : des vagues datées, une même exigence de valeur}
+  \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Roadmap technologique --- 2020--2027}
+    {\color{white}\tiny
     \centering
-    \begin{tikzpicture}[x=1.45cm,y=0.62cm,font=\tiny]
-      \draw[GrafanaBorder,line width=1pt,-{Latex[length=3mm]}] (0,0) -- (7.75,0);
-      \foreach \x/\annee in {
-        0/2020,1/2021,2/2022,3/2023,
-        4/2024,5/2025,6/2026,7/2027
-      } {
-        \draw[GrafanaBorder] (\x,0.08) -- (\x,-0.08);
-        \node[below,text=GrafanaText] at (\x,-0.12) {\annee};
-      }
-      \fill[GrafanaBlue!35,draw=GrafanaBlue,line width=1pt,fill opacity=0.35]
-        (0,0.25) .. controls (1,0.25) and (1.2,1.3) .. (2.5,1.3)
-        .. controls (4,1.3) and (4.8,0.25) .. (5.75,0.25)
-        -- (5.75,0) -- (0,0) -- cycle;
-      \fill[GrafanaGreen!25,fill opacity=0.35]
-        (3,0.25) .. controls (3.5,0.25) and (3.6,1.7) .. (4.5,1.7)
-        -- (7,1.7) -- (7,0) -- (3,0) -- cycle;
-      \draw[GrafanaGreen,line width=1pt]
-        (3,0.25) .. controls (3.5,0.25) and (3.6,1.7) .. (4.5,1.7)
-        -- (7,1.7) (3,0.25) -- (3,0);
-      \fill[GrafanaOrange!28,draw=GrafanaOrange,line width=1pt,fill opacity=0.35]
-        (2.17,0.25) .. controls (2.4,0.25) and (2.5,1.3) .. (2.9,1.3)
-        .. controls (4.5,1.3) and (6.2,0.25) .. (7,0.25)
-        -- (7,0) -- (2.17,0) -- cycle;
-      \fill[GrafanaPurple!40,draw=GrafanaPurple,line width=1pt,fill opacity=0.45]
-        (7,0.25) .. controls (7.15,0.25) and (7.1,2.0) .. (7.3,2.0)
-        -- (7.7,2.0) -- (7.7,0) -- (7,0) -- cycle;
-      \node[circle,fill=GrafanaBlue,minimum size=1.5mm,inner sep=0pt] at (1.0,0.35) {};
-      \node[anchor=west,text=GrafanaText] at (1.02,0.35) {FIAP};
-      \node[circle,fill=GrafanaGreen,minimum size=1.5mm,inner sep=0pt] at (3.3,0.35) {};
-      \node[anchor=west,text=GrafanaText] at (3.32,0.35) {PARSER};
-      \node[circle,fill=GrafanaOrange,minimum size=1.5mm,inner sep=0pt] at (4.7,0.35) {};
-      \node[anchor=west,text=GrafanaText] at (4.72,0.35) {PIPELINE (P.L.)};
-      \node[circle,fill=GrafanaPurple,minimum size=1.5mm,inner sep=0pt] at (7,0.35) {};
-      \node[align=left,anchor=west,text=GrafanaBlue,font=\scriptsize\bfseries]
-        (labelIPv6) at (0.15,1.85)
-        {Programme IPv6\\[-1pt]{\tiny\color{GrafanaText}2020--sept.~2025}};
-      \draw[GrafanaBlue,-{Latex[length=2mm]}] (labelIPv6.south) -- (2.5,1.3);
-      \node[align=left,anchor=west,text=GrafanaOrange,font=\scriptsize\bfseries]
-        (labelDS) at (0.15,3.0)
-        {LPM-INFRA-65 : îlots / Autom DS\\[-1pt]{\tiny\color{GrafanaText}mars 2022--2027}};
-      \draw[GrafanaOrange,-{Latex[length=2mm]}] (labelDS.south) -- (2.9,1.3);
-      \node[align=left,anchor=west,text=GrafanaGreen,font=\scriptsize\bfseries]
-        (labelIPv4) at (4.55,2.35)
-        {LPM-INFRA-46 : recyclage IPv4\\[-1pt]{\tiny\color{GrafanaText}2023--2027}};
-      \draw[GrafanaGreen,-{Latex[length=2mm]}] (labelIPv4.south) -- (5.5,1.7);
-      \node[align=left,anchor=west,text=GrafanaPurple,font=\scriptsize\bfseries]
-        (labelIA) at (4.55,3.45)
-        {2027 : IA + agents + jumeau numérique\\[-1pt]{\tiny\color{GrafanaText}Générer $\rightarrow$ valider $\rightarrow$ simuler}};
-      \draw[GrafanaPurple,-{Latex[length=2mm]}] (labelIA.south) -- (7.35,2.0);
-      \node[align=left,anchor=north west,text=GrafanaOrange] at (3.85,-0.55)
-        {sept.~2024 : équipe Agile, sprint 1\\code procédural + tests};
-    \end{tikzpicture}
+    \textbf{\color{GrafanaBlue}IPv6 : 2020--sept.~2025}
+    $\qquad$
+    \textbf{\color{GrafanaOrange}LPM-65 : mars 2022--2027}
+    $\qquad$
+    \textbf{\color{GrafanaGreen}LPM-46 : 2023--2027}\\[3pt]
+    FIAP 2021
+    $\qquad$
+    PARSER 2023
+    $\qquad$
+    \textbf{\color{GrafanaOrange}Agile + pipeline P.L. : sept.~2024}
+    $\qquad$
+    \textbf{\color{GrafanaPurple}IA : 2027}\par}
   \end{grafanapanel}
 
-  \vspace{3pt}
+  \vspace{4pt}
 
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
-      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=black]{Ce que l'IA change}
-        {\color{white}\tiny
-        \begin{itemize}\setlength\itemsep{2pt}
-          \item[\textcolor{GrafanaPurple}{\textbullet}]
-            \textbf{Démonstrateur personnel : jusqu'à 20~000 lignes/jour.}
-            Indicateur de capacité de génération, pas de productivité nette.
-          \item[\textcolor{GrafanaPurple}{\textbullet}]
-            Le goulot se déplace du codage vers la \textbf{spécification,
-            les données, les tests, la sécurité et l'exploitation}.
-          \item[\textcolor{GrafanaPurple}{\textbullet}]
-            Le jumeau numérique PFC devient le banc d'essai :
-            \textbf{simuler, mesurer, corriger}.
-        \end{itemize}
-        }
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{HOW --- répondre à la stratégie}
+        {\color{white}\scriptsize
+        \centering
+        \textbf{\color{GrafanaOrange}AVANT : plusieurs journées de dev}\\[3pt]
+        Besoin $\rightarrow$ dev $\rightarrow$ tests $\rightarrow$ décision\\[8pt]
+        \textbf{\color{GrafanaPurple}AVEC L'IA : quelques heures}\\[3pt]
+        Intention $\rightarrow$ code généré $\rightarrow$ jumeau valide
+        $\rightarrow$ décision\\[6pt]
+        \textbf{\color{GrafanaGreen}Des cycles courts, avec preuve et adoption mesurées.}\par}
       \end{grafanapanel}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{Ce qui ne change pas}
-        {\color{white}\tiny
-        \begin{itemize}\setlength\itemsep{2pt}
-          \item[\textcolor{GrafanaGreen}{\textbullet}]
-            Un \textbf{client final} et un problème métier restent le point de départ.
-          \item[\textcolor{GrafanaGreen}{\textbullet}]
-            La valeur se mesure en IPv4 libérées, îlots adoptés,
-            incidents évités ou heures supprimées.
-          \item[\textcolor{GrafanaGreen}{\textbullet}]
-            \textbf{Les lignes de code sont un volume, pas un ROI.}
-        \end{itemize}
-        }
+      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=black]{WHY --- définir la stratégie}
+        {\color{white}\scriptsize
+        \centering
+        Données Grapa $\rightarrow$ simulation $\rightarrow$ comparaison valeur / coût\\[8pt]
+        \textbf{\color{GrafanaYellow}Q8 d'abord : fiabiliser la QD.}\\
+        \textbf{\color{GrafanaGreen}Q6 ensuite : récupérer et affecter les IPv4.}\\
+        \textbf{\color{GrafanaRed}Arrêter les centres de coût sans gain.}\\[8pt]
+        L'IA éclaire l'arbitrage ; \textbf{le management décide}.\par}
       \end{grafanapanel}
     \end{column}
   \end{columns}
 
-  \vspace{3pt}
+  \vspace{5pt}
   \centering
   {\scriptsize\color{GrafanaYellow}\bfseries
-  Sans client final, l'IA n'élimine pas la sur-ingénierie : elle l'accélère.
-  Financer la preuve et l'adoption, pas le volume.\par}
+  L'IA au service du WHY pour choisir où investir ; au service du HOW pour
+  exécuter en heures. Toujours avec un client final et un gain mesurable.\par}
 \end{frame}
