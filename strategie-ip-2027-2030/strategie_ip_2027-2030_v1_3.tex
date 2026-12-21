@@ -1449,11 +1449,19 @@
     \begin{column}{0.49\textwidth}
       \begin{grafanapanel}{Coûts annuels --- rouge : LPM-65 | vert : LPM-46}
         \centering
-        \begin{tikzpicture}[x=1cm,y=1cm,font=\tiny]
+        \begin{tikzpicture}[x=0.90cm,y=0.50cm,font=\tiny]
           \foreach \y/\valeur in {0/0,0.8/50,1.6/100,2.4/150} {
             \draw[GrafanaBorder,very thin] (0.25,\y) -- (5.65,\y);
             \node[left,text=GrafanaText] at (0.25,\y) {\valeur};
           }
+          \draw[GrafanaRed,line width=1.2pt]
+            (0.45,{110*0.016}) -- (1.50,{118*0.016}) --
+            (2.55,{100*0.016}) -- (3.60,{150*0.016}) --
+            (4.65,{150*0.016});
+          \draw[GrafanaGreen,line width=1.2pt]
+            (0.45,{50*0.016}) -- (1.50,{50*0.016}) --
+            (2.55,{50*0.016}) -- (3.60,{50*0.016}) --
+            (4.65,{50*0.016});
           \foreach \x/\annee/\cout65/\cout46 in {
             0.45/2022/110/50,
             1.50/2023/118/50,
@@ -1461,11 +1469,12 @@
             3.60/2025/150/50,
             4.65/2026/150/50
           } {
-            \fill[GrafanaRed!80] (\x,0) rectangle ({\x+0.34},{\cout65*0.016});
-            \fill[GrafanaGreen!80] ({\x+0.39},0) rectangle ({\x+0.73},{\cout46*0.016});
-            \node[above,text=GrafanaRed] at ({\x+0.17},{\cout65*0.016}) {\cout65};
-            \node[below,text=GrafanaText] at ({\x+0.36},0) {\annee};
+            \fill[GrafanaRed] (\x,{\cout65*0.016}) circle (1.1pt);
+            \fill[GrafanaGreen] (\x,{\cout46*0.016}) circle (1.1pt);
+            \node[below,text=GrafanaText] at (\x,0) {\annee};
           }
+          \node[anchor=south east,text=GrafanaRed] at (4.65,{150*0.016}) {150};
+          \node[anchor=north east,text=GrafanaGreen] at (4.65,{50*0.016}) {50};
           \node[above left,text=GrafanaText] at (0.25,2.4) {k\texteuro};
         \end{tikzpicture}
       \end{grafanapanel}
