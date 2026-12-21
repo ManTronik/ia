@@ -1,0 +1,358 @@
+\begin{frame}[label=analyse-economique]
+  {10 - Rentabilité des LPM : investir dans des gains mesurables}
+
+  \vspace{-8pt}
+  \retoursommaire
+  \vspace{-6pt}
+
+  {\color{GrafanaBlue}\scriptsize Coûts cumulés 2022--2026 et charge de l'équipe Agile depuis septembre 2024\par}
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaRed,coltitle=black]{LPM-INFRA-65}
+        {\color{white}\tiny
+        \centering
+        {\scriptsize\bfseries\color{GrafanaRed}628~k\texteuro}\\[2pt]
+        0~k\texteuro{} de gains comptabilisés\\[2pt]
+        \textbf{ROI financier mesuré : -100\,\%}
+        }
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{LPM-INFRA-46}
+        {\color{white}\tiny
+        \centering
+        {\scriptsize\bfseries\color{GrafanaGreen}250~k\texteuro}\\[2pt]
+        1 ETP/an --- recyclage des IPv4\\[2pt]
+        \textbf{Gains : projets servis + Cube + routeurs}
+        }
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=black]{Équipe Agile}
+        {\color{white}\tiny
+        \centering
+        {\scriptsize\bfseries\color{GrafanaPurple}320,85~k\texteuro}\\[2pt]
+        750,5 jours depuis sept. 2024\\[2pt]
+        478,5 j à 500~\texteuro{} + 272 j à 300~\texteuro
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Coûts annuels --- rouge : LPM-65 | vert : LPM-46}
+        \centering
+        \begin{tikzpicture}[x=1cm,y=1cm,font=\tiny]
+          \foreach \y/\valeur in {0/0,0.8/50,1.6/100,2.4/150} {
+            \draw[GrafanaBorder,very thin] (0.25,\y) -- (5.65,\y);
+            \node[left,text=GrafanaText] at (0.25,\y) {\valeur};
+          }
+          \foreach \x/\annee/\cout65/\cout46 in {
+            0.45/2022/110/50,
+            1.50/2023/118/50,
+            2.55/2024/100/50,
+            3.60/2025/150/50,
+            4.65/2026/150/50
+          } {
+            \fill[GrafanaRed!80] (\x,0) rectangle ({\x+0.34},{\cout65*0.016});
+            \fill[GrafanaGreen!80] ({\x+0.39},0) rectangle ({\x+0.73},{\cout46*0.016});
+            \node[above,text=GrafanaRed] at ({\x+0.17},{\cout65*0.016}) {\cout65};
+            \node[below,text=GrafanaText] at ({\x+0.36},0) {\annee};
+          }
+          \node[above left,text=GrafanaText] at (0.25,2.4) {k\texteuro};
+        \end{tikzpicture}
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Lecture managériale}
+        {\color{white}\tiny
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item[\textcolor{GrafanaRed}{\textbullet}]
+            \textbf{LPM-65 :} 125,6~k\texteuro{} de coût moyen annuel,
+            +36\,\% entre 2022 et 2026, sans gain financier documenté.
+          \item[\textcolor{GrafanaGreen}{\textbullet}]
+            \textbf{LPM-46 :} seuil de rentabilité atteint si
+            $N_{IPv4} \times valeur_{nette/IPv4} \geq 250$~k\texteuro.
+            Valoriser d'abord les besoins projets satisfaits, puis Cube et
+            les routeurs --- voir slide 11.
+          \item[\textcolor{GrafanaPurple}{\textbullet}]
+            \textbf{Équipe Agile :} coût calculé à part ; rapprocher son
+            périmètre des LPM pour éviter tout double compte.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \centering
+  {\scriptsize\color{GrafanaYellow}\bfseries
+  Décision 2027 : financer des résultats --- besoins projets satisfaits, IPv4
+  libérées, îlots adoptés, qualité prouvée --- pas une activité ou du code.\par}
+\end{frame}
+
+\begin{frame}[label=valeur-ipv4]
+  {11 - Une IPv4 récupérée vaut d'abord un besoin projet satisfait}
+
+  \vspace{-8pt}
+  \retoursommaire
+  \vspace{-6pt}
+
+  \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Principe de valorisation}
+    {\color{white}\scriptsize
+    \centering
+    \textbf{\color{GrafanaBlue}Le gain principal est le besoin projet rendu possible,
+    pas la cession de l'adresse.}\\[2pt]
+    Gain net / IPv4 $=$ $V_{projet}$ $+$ $G_{Cube}$ $+$ $G_{routeur}$
+    $+$ $G_{exploitation}$ $-$ $C_{recyclage}$\par}
+  \end{grafanapanel}
+
+  \vspace{3pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{1. Projets servis}
+        {\color{white}\tiny
+        $V_{projet}$ $=$ achat ou location évitée $+$ coût de retard
+        ou marge nette incrémentale attribuable.\\[3pt]
+        \textbf{\color{GrafanaYellow}Ne pas compter le chiffre d'affaires du projet.}
+        Ne pas additionner revente et achat évité pour la même IPv4.\\[3pt]
+        \textbf{\color{GrafanaGreen}Preuve attendue :} projet, besoin, date
+        et alternative évitée.
+        }
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaOrange,coltitle=black]{2. Licences Cube}
+        {\color{white}\tiny
+        $G_{Cube}$ $=$ licences réellement résiliées $\times$ coût annuel
+        évité $/$ IPv4 récupérées.\\[3pt]
+        \textbf{\color{GrafanaOrange}Exemple illustratif :} une licence de
+        10~k\texteuro/an libérée grâce à un \texttt{/24} $=$ 39~\texteuro/IPv4/an.\\[3pt]
+        \textbf{\color{GrafanaGreen}À remplacer par :} coût Cube et ratio
+        licence/IPv4 constatés.
+        }
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{3. Routeurs et exploitation}
+        {\color{white}\tiny
+        Interfaces ou cartes décommissionnées $\times$ coût annualisé évité,
+        $+$ heures économisées $\times$ coût horaire.\\[3pt]
+        \textbf{\color{GrafanaOrange}Exemple illustratif :} 15 min/an à
+        500~\texteuro/j, base 8~h/j $=$ 15,6~\texteuro/IPv4/an.\\[3pt]
+        \textbf{\color{GrafanaGreen}Preuve attendue :} configuration allégee,
+        capacité réellement libérée et usage mesuré.
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{3pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Proxy de marché --- pas un gain automatique}
+        {\color{white}\tiny
+        \textbf{Achat évité :} 13--26~\texteuro/IPv4 en valeur ponctuelle
+        (14--29~\$, conversion hypothétique 0,90).\\
+        \textbf{Location évitée :} 4,1--5,4~\texteuro/IPv4/an.
+        Ne pas additionner les deux pour la même adresse.\\[2pt]
+        {\color{GrafanaText}Sources : \href{https://auctions.ipv4.global/prior-sales}{IPv4.Global},
+        ventes déc. 2026 ; \href{https://circleid.com/posts/ipv4-at-13-an-address-what-the-price-collapse-changes-for-ip-leasing}{CircleID/IPXO}, location 2025--2026.}
+        }
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{Seuil de rentabilité LPM-46}
+        {\color{white}\tiny
+        \centering
+        \textbf{\color{GrafanaGreen}À 20~\texteuro/IPv4 : 2~500 IPv4/an}
+        couvrent les 50~k\texteuro/an, avant Cube, routeurs et retard évité.\\[2pt]
+        Potentiel du document : 132~000--161~000 IPv4 $\times$ 20~\texteuro{}
+        $=$ 2,64--3,22~M\texteuro{} d'achats IPv4 potentiellement évités
+        pour les projets, \textbf{si affectation réelle}.\\[2pt]
+        \textbf{Affecter chaque IPv4 à un besoin et à un coût évité.}
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{3pt}
+  \centering
+  {\scriptsize\color{GrafanaYellow}\bfseries
+  Sans besoin projet ou économie démontrée, l'IPv4 récupérée reste un stock ---
+  pas un gain comptabilisé.\par}
+\end{frame}
+
+\begin{frame}[label=arbitrage-lpm65]
+  {12 - LPM-INFRA-65 : centre de coût, arbitrage 2027}
+
+  \vspace{-8pt}
+  \retoursommaire
+  \vspace{-6pt}
+
+  \begin{grafanapanel}[colframe=GrafanaYellow,coltitle=black]{Décision demandée au management}
+    {\color{white}\scriptsize
+    \centering
+    \textbf{\color{GrafanaYellow}Quelles activités LPM-INFRA-65 faut-il poursuivre en 2027 ?}\\[2pt]
+    Ne pas reconduire un centre de coût par inertie : arbitrer activité par activité.\par}
+  \end{grafanapanel}
+
+  \vspace{3pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaRed,coltitle=black]{LPM-65 : les coûts montent, les gains restent à zéro}
+        \centering
+        \begin{tikzpicture}[x=0.92cm,y=1cm,font=\tiny]
+          \foreach \y/\valeur in {0/0,0.6/200,1.2/400,1.8/600,2.4/800} {
+            \draw[GrafanaBorder,very thin] (0,\y) -- (5.35,\y);
+            \node[left,text=GrafanaText] at (0,\y) {\valeur};
+          }
+          \foreach \x/\annee in {0/2022,1/2023,2/2024,3/2025,4/2026,5/2027} {
+            \node[below,text=GrafanaText] at (\x,0) {\annee};
+          }
+          \draw[GrafanaRed,line width=1.2pt]
+            (0,0.33) -- (1,0.684) -- (2,0.984) --
+            (3,1.434) -- (4,1.884) -- (5,2.334);
+          \foreach \x/\y in {
+            0/0.33,1/0.684,2/0.984,3/1.434,4/1.884,5/2.334
+          } {
+            \fill[GrafanaRed] (\x,\y) circle (1.2pt);
+          }
+          \draw[GrafanaOrange,dashed,line width=1pt] (0,0.08) -- (5,0.08);
+          \node[anchor=west,text=GrafanaOrange] at (0.15,0.18)
+            {gains comptabilisés : 0~\texteuro};
+          \node[anchor=east,text=GrafanaRed,font=\scriptsize\bfseries] at (5.1,2.55)
+            {778~k\texteuro{} si reconduction en 2027};
+          \node[anchor=east,text=GrafanaRed] at (4.1,1.65)
+            {628~k\texteuro{} en 2026};
+          \node[above left,text=GrafanaText] at (0,2.4) {k\texteuro{} cumulés};
+        \end{tikzpicture}
+        {\tiny Hypothèse 2027 : 150~k\texteuro, comme en 2025--2026.\par}
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{LPM-46 : le recyclage doit atteindre le point mort}
+        \centering
+        \begin{tikzpicture}[x=0.92cm,y=1cm,font=\tiny]
+          \draw[GrafanaBorder] (0,0) -- (5.4,0);
+          \draw[GrafanaBorder] (0,0) -- (0,2.65);
+          \foreach \x/\volume in {0/0,1/1~000,2.5/2~500,5/5~000} {
+            \draw[GrafanaBorder] (\x,0.05) -- (\x,-0.05);
+            \node[below,text=GrafanaText] at (\x,-0.08) {\volume};
+          }
+          \foreach \y/\valeur in {0/0,1.2/50,2.4/100} {
+            \draw[GrafanaBorder,very thin] (0,\y) -- (5.2,\y);
+            \node[left,text=GrafanaText] at (0,\y) {\valeur};
+          }
+          \draw[GrafanaBlue,line width=1.2pt] (0,1.2) -- (5.1,1.2);
+          \node[anchor=west,text=GrafanaBlue] at (0.15,1.34)
+            {coût LPM-46 : 50~k\texteuro/an};
+          \draw[GrafanaGreen,line width=1.4pt] (0,0) -- (5,2.4);
+          \node[anchor=west,text=GrafanaGreen] at (2.85,2.15)
+            {valeur à 20~\texteuro/IPv4};
+          \draw[GrafanaYellow,dashed] (2.5,0) -- (2.5,1.2);
+          \fill[GrafanaYellow] (2.5,1.2) circle (2pt);
+          \node[align=center,text=GrafanaYellow,font=\scriptsize\bfseries] at (2.5,1.65)
+            {POINT MORT\\2~500 IPv4/an};
+          \node[below,text=GrafanaText] at (2.7,-0.55) {IPv4 recyclées / an};
+          \node[above left,text=GrafanaText] at (0,2.4) {k\texteuro/an};
+        \end{tikzpicture}
+        {\tiny Hors Cube, routeurs et valeur projet : ces gains abaissent le seuil.\par}
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{3pt}
+
+  \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Trajectoire 2027 : Q8 d'abord, puis une ligne de produit IP}
+    \centering
+    \begin{tikzpicture}[
+      font=\tiny,
+      etape/.style={
+        draw=GrafanaBorder,rounded corners=2pt,fill=GrafanaPanel,
+        align=center,text width=3.4cm,minimum height=1cm,
+        font=\scriptsize\bfseries
+      },
+      fleche/.style={draw=GrafanaBlue,line width=1pt,-{Latex[length=2mm]}}
+    ]
+      \node[etape,draw=GrafanaBlue,text=GrafanaBlue] (q8) at (0,0)
+        {Q8 --- IPAM Grapa\\[-1pt]{\tiny\color{GrafanaText}Fiabiliser la QD}};
+      \node[etape,draw=GrafanaGreen,text=GrafanaGreen] (q6) at (4.25,0)
+        {Q6 --- LPM-46\\[-1pt]{\tiny\color{GrafanaText}Récupérer et affecter les IPv4}};
+      \node[etape,draw=GrafanaPurple,text=GrafanaPurple] (produit) at (8.5,0)
+        {Ligne de produit IP\\[-1pt]{\tiny\color{GrafanaText}LPM-46 + LPM-65 arbitrée + IPAM Grapa}};
+      \draw[fleche] (q8) -- (q6);
+      \draw[fleche] (q6) -- (produit);
+    \end{tikzpicture}
+    {\tiny\color{GrafanaYellow}\bfseries
+    LPM-65 : poursuivre uniquement avec client final, gain net et propriétaire ;
+    sinon arrêter ou transférer.\par}
+  \end{grafanapanel}
+\end{frame}
+
+\begin{frame}[label=vague-ia]
+  {13 - 2027 : l'IA éclaire le WHY et accélère le HOW}
+
+  \vspace{-8pt}
+  \retoursommaire
+  \vspace{-6pt}
+
+  \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Roadmap technologique --- 2020--2027}
+    {\color{white}\tiny
+    \centering
+    \textbf{\color{GrafanaBlue}IPv6 : 2020--sept.~2025}
+    $\qquad$
+    \textbf{\color{GrafanaOrange}LPM-65 : mars 2022--2027}
+    $\qquad$
+    \textbf{\color{GrafanaGreen}LPM-46 : 2023--2027}\\[3pt]
+    FIAP 2021
+    $\qquad$
+    PARSER 2023
+    $\qquad$
+    \textbf{\color{GrafanaOrange}Agile + pipeline P.L. : sept.~2024}
+    $\qquad$
+    \textbf{\color{GrafanaPurple}IA : 2027}\par}
+  \end{grafanapanel}
+
+  \vspace{4pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=black]{HOW --- répondre à la stratégie}
+        {\color{white}\scriptsize
+        \centering
+        \textbf{\color{GrafanaOrange}AVANT : plusieurs journées de dev}\\[3pt]
+        Besoin $\rightarrow$ dev $\rightarrow$ tests $\rightarrow$ décision\\[8pt]
+        \textbf{\color{GrafanaPurple}AVEC L'IA : quelques heures}\\[3pt]
+        Intention $\rightarrow$ code généré $\rightarrow$ jumeau valide
+        $\rightarrow$ décision\\[6pt]
+        \textbf{\color{GrafanaGreen}Des cycles courts, avec preuve et adoption mesurées.}\par}
+      \end{grafanapanel}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=black]{WHY --- définir la stratégie}
+        {\color{white}\scriptsize
+        \centering
+        Données Grapa $\rightarrow$ simulation $\rightarrow$ comparaison valeur / coût\\[8pt]
+        \textbf{\color{GrafanaYellow}Q8 d'abord : fiabiliser la QD.}\\
+        \textbf{\color{GrafanaGreen}Q6 ensuite : récupérer et affecter les IPv4.}\\
+        \textbf{\color{GrafanaRed}Arrêter les centres de coût sans gain.}\\[8pt]
+        L'IA éclaire l'arbitrage ; \textbf{le management décide}.\par}
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{5pt}
+  \centering
+  {\scriptsize\color{GrafanaYellow}\bfseries
+  L'IA au service du WHY pour choisir où investir ; au service du HOW pour
+  exécuter en heures. Toujours avec un client final et un gain mesurable.\par}
+\end{frame}
