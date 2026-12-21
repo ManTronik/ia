@@ -1,0 +1,1811 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,backgrounds,calc,arrows.meta,bending}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{textcomp}
+\usepackage{hyperref}
+
+
+% ------------------------------------------------------------------
+% Palette Grafana Dark
+% ------------------------------------------------------------------
+\definecolor{GrafanaBg}{HTML}{111217}
+\definecolor{GrafanaPanel}{HTML}{181B1F}
+\definecolor{GrafanaBorder}{HTML}{2C3235}
+\definecolor{GrafanaText}{HTML}{CCCCDC}
+\definecolor{GrafanaOrange}{HTML}{FF9830}
+\definecolor{GrafanaBlue}{HTML}{5794F2}
+\definecolor{GrafanaGreen}{HTML}{73BF69}
+\definecolor{GrafanaRed}{HTML}{F2495C}
+\definecolor{GrafanaYellow}{HTML}{FADE2A}
+\definecolor{GrafanaPurple}{HTML}{B877D9}
+\definecolor{GrafanaBlack}{HTML}{000000}
+\definecolor{JsonWhite}{HTML}{FFFFFF}
+
+% ------------------------------------------------------------------
+% Configuration Beamer
+% ------------------------------------------------------------------
+\setbeamercolor{background canvas}{bg=GrafanaBg}
+\setbeamercolor{normal text}{fg=GrafanaText}
+\setbeamercolor{frametitle}{fg=white,bg=GrafanaPanel}
+\setbeamercolor{itemize item}{fg=GrafanaOrange}
+\setbeamercolor{itemize subitem}{fg=GrafanaBlue}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{footline}{fg=GrafanaBorder}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+
+% ------------------------------------------------------------------
+% Bouton de retour au sommaire
+% ------------------------------------------------------------------
+\newcommand{\retoursommaire}{%
+  \noindent\hfill
+  \hyperlink{sommaire}{%
+    \textcolor{GrafanaBlue}{\scriptsize\bfseries
+      $\hookleftarrow$ Sommaire}%
+  }%
+  \par\vspace{2pt}%
+}
+
+% ------------------------------------------------------------------
+% Panneau Grafana
+% ------------------------------------------------------------------
+\newtcolorbox{grafanapanel}[2][]{%
+  colback=GrafanaPanel,
+  colframe=GrafanaBorder,
+  coltitle=GrafanaText,
+  fonttitle=\bfseries\tiny,
+  fontupper=\tiny,
+  title={#2},
+  boxrule=0.8pt,
+  arc=3pt,
+  toptitle=3pt,
+  bottomtitle=3pt,
+  left=5pt,
+  right=5pt,
+  top=4pt,
+  bottom=4pt,
+  #1
+}
+
+% ------------------------------------------------------------------
+% Layout à deux blocs
+% ------------------------------------------------------------------
+\newcommand{\dashboardslideDeuxBlocs}[5][]{%
+  \begin{frame}[label=#1]{#2}
+    \vspace{-6pt}
+    \retoursommaire
+    \vspace{-8pt}
+
+    {\color{GrafanaBlue}\scriptsize #3\par}
+    \vspace{2pt}
+
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        #4
+      \end{column}
+      \hfill
+      \begin{column}{0.49\textwidth}
+        #5
+      \end{column}
+    \end{columns}
+  \end{frame}
+}
+
+% ==================================================================
+\begin{document}
+
+% ------------------------------------------------------------------
+% PAGE DE TITRE
+% ------------------------------------------------------------------
+\begin{frame}[plain]
+
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east]
+      at ([xshift=-0.7cm,yshift=-0.6cm]current page.north east) {%
+        \includegraphics[
+          width=3cm,
+          height=2cm,
+          keepaspectratio
+        ]{logo-lp-ip_fond_noir}%
+      };
+  \end{tikzpicture}
+
+  \vfill
+  \vspace*{2cm}
+
+  \begin{center}
+    {\color{GrafanaBlue}\normalsize\bfseries
+     ORANGE/PFC \\  
+     Stratégie IP 2027--2030 \\
+     potentiel de récupération, trajectoire\\
+     et aide à la décision pour la transition IPv6
+    }
+  \end{center}
+
+  \vspace{1.5cm}
+
+  \begin{center}
+    {\color{GrafanaText}\normalsize Auteur : Emmanuel Marcon}\\
+    {\color{GrafanaText}\tiny (ORANGE/OF/DTOF/PFC/INFRAS/RS/EASI)}\\
+    {\color{GrafanaBlue}\scriptsize 21/12/2026 - v1.2}
+  \end{center}
+
+  \vfill
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% PAGE 2 — SUIVI DES VERSIONS, STYLE GIT
+% À insérer après la page de titre
+% ------------------------------------------------------------------
+\begin{frame}[label=suivi-versions]{Suivi du document}
+
+  \vspace{-8pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    % Arbre Git
+    \begin{column}{0.25\textwidth}
+      \begin{grafanapanel}[width=0.8\textwidth]{Historique}
+        \centering
+        \begin{tikzpicture}[
+          font=\tiny,
+          commit/.style={
+            circle, draw=GrafanaGreen, fill=GrafanaGreen,
+            line width=1pt, minimum size=1mm, inner sep=0pt
+          },
+          current/.style={
+            circle, draw=GrafanaGreen, fill=GrafanaBg,
+            line width=1pt, minimum size=1mm, inner sep=0pt
+          },
+          gitline/.style={draw=GrafanaBorder, line width=1.4pt}
+        ]
+          % Branche principale
+          \draw[gitline] (0,0.25) -- (0,3.55);
+
+          % Commits et étiquettes
+         % \node[commit] at (0,0.35) {};
+         % \node[anchor=west,text=GrafanaText] at (0.18,0.35)
+           % {Cadrage initial};
+
+          %\node[commit] at (0,1.35) {};
+         % \node[anchor=west,text=GrafanaText] at (0.18,1.35)
+           % {Questions intégrées};
+
+          \node[commit] at (0,2.35) {};
+          \node[anchor=west,text=GrafanaGreen,font=\bfseries] at (0.18,2.35)
+            {v1.1};
+
+          \node[current] at (0,3.45) {};
+          \node[anchor=west,text=GrafanaText,font=\bfseries]
+            at (0.18,3.45) {v1.0 };
+        \end{tikzpicture}
+      \end{grafanapanel}
+    \end{column}
+
+    % Tableau de suivi
+    \begin{column}{0.80\textwidth}
+      \begin{grafanapanel}{Journal des modifications}
+        \centering
+        {\color{white}\tiny
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{@{}p{1.35cm}p{2.25cm}p{4.35cm}p{0.65cm}@{}}
+          \toprule
+          {\color{GrafanaOrange}\bfseries Date} &
+          {\color{GrafanaOrange}\bfseries Auteur} &
+          {\color{GrafanaOrange}\bfseries Modification} &
+          {\color{GrafanaOrange}\bfseries Version} \\
+          \midrule
+           07/12/2026 & Emmanuel Marcon &
+          Diffusion en réponse aux questions de Hugues  & 1.0 \\
+
+          14/12/2026 & Emmanuel Marcon &
+          Prototype intégré demain au jumeau numérique de PFC
+          \textcolor{GrafanaBlue}{\hyperlink{chapitre9}{chapitre 9}}
+            & 1.1 \\
+
+          21/12/2026 & Emmanuel Marcon &
+          Volet économico-financier, valorisation des IPv4 et vague IA
+          \textcolor{GrafanaBlue}{\hyperlink{analyse-economique}{slides 10--13}}
+            & \textcolor{GrafanaGreen}{1.2} \\
+
+          \bottomrule
+        \end{tabular}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+  \end{columns}
+
+\end{frame}
+
+
+
+% ------------------------------------------------------------------
+% INTRODUCTION
+% ------------------------------------------------------------------
+\begin{frame}[label=introduction]{Introduction}
+  \vspace{-6pt}
+  \retoursommaire
+  \vspace{-8pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Contexte et objectif}
+        {\color{white}\tiny
+        Cette présentation prolonge les échanges du 24 novembre 2026,
+        consacrés à la raréfaction des IPv4 et aux scénarios de transition
+        vers IPv6.
+
+        \vspace{5pt}
+
+        Elle s’inscrit dans une étude de transition des infrastructures
+        d'ORANGE/PFC vers IPv6. Elle met en perspective cette trajectoire avec
+        la disponibilité des IPv4, les besoins prévisionnels et les
+        possibilités de libération des ressources.
+
+        \vspace{5pt}
+
+        \textbf{\color{JsonWhite}Objectif :}
+        apporter des éléments de réponse aux questions de Hugues Baril
+       (Directeur du Domaine Infrastructures Automatisées)
+        et éclairer les décisions relatives à la gestion du patrimoine
+        IPv4 et à la stratégie de transition IPv6.
+
+        \vspace{5pt}
+
+        \textbf{\color{JsonWhite}Deux axes de travail :}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            mieux connaître et gérer le patrimoine IPv4 ;
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            définir une trajectoire IPv6 pragmatique et progressive,
+            adaptée aux infrastructures et aux usages clients.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Questions posées par Hugues Baril le 3/12/2026}
+        {\color{white}\tiny
+
+        \textbf{\color{GrafanaBlue}IPv4 : disponibilité et prévisions}
+
+        Pourrais-tu m’indiquer :
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Q1 - les volumes d’IPv4 disponibles aujourd’hui et les
+                besoins estimés dans les prochaines années ?
+          \item Q2 - l’estimation des volumes d’IPv4 nécessaires pour les
+                prochaines années. Les infras IAC, Citadelle, Cœur Mobile
+                ayant été construites, le rythme devrait logiquement baisser ?
+          \item Q3 - les volumes libérés par les décommissionnements de SBM,
+                puis d’AUB et MSO ?
+          \item Q4 - une projection annuelle par type d’adresse IP ?
+        \end{itemize}
+
+        \vspace{3pt}
+
+        \textbf{\color{GrafanaBlue}Priorités à examiner}
+
+        En tenant compte de cette trajectoire et des besoins clients en
+        visibilité, quelle priorité retenir ?
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Q5 - ajouter de l’IPv6 pour certains besoins clients spécifiques ?
+          \item Q6 - accélérer la libération des IPv4 de bout en bout ?
+          \item Q7 - accélérer la transition IPv6, éventuellement avec des passerelles ?
+          \item Q8 - améliorer la qualité des données des référentiels ?
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+  \end{columns}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% EXECUTIVE SUMMARY
+% ------------------------------------------------------------------
+\begin{frame}[label=executive-summary]
+  {Messages clés et décision demandée}
+
+  \vspace{-18pt}
+
+  \begin{grafanapanel}{Décisions et priorités}
+    {\color{white}\scriptsize
+    \begin{itemize}\setlength\itemsep{2pt}
+      \item[\textcolor{GrafanaOrange}{\textbullet}]
+        \textbf{\color{GrafanaOrange}Q8 d'abord} : fiabiliser Grapa et mesurer
+        le taux réel de récupération - c'est le prérequis de tout le reste et
+        l'un des objectifs de l'activité de gouvernance des IP
+      \item[\textcolor{GrafanaOrange}{\textbullet}]
+        \textbf{\color{GrafanaOrange}Q6 sans délai} : la vitesse de libération
+        des IPv4 est la variable qui maintient l'équilibre à horizon 2030.
+      \item[\textcolor{GrafanaGreen}{\textbullet}]
+        \textbf{\color{GrafanaGreen}Q5 encadré} : IPv6 au cas par cas, mais
+        systématiquement selon les standards de l'approche infrastructure -
+        le besoin client est un déclencheur, pas une méthode.
+      \item[\textcolor{GrafanaRed}{\textbullet}]
+        \textbf{\color{GrafanaRed}Q7 non prioritaire} : pas de programme
+        généralisé de passerelles ; cas par cas et bornés . 
+    \end{itemize}
+    }
+  \end{grafanapanel}
+
+  \vspace{-20pt}
+
+  \begin{grafanapanel}{Les chiffres qui portent ces verdicts (Q1--Q4)}
+    {\color{white}\tiny
+    \begin{itemize}\setlength\itemsep{1pt}
+      \item[\textcolor{GrafanaBlue}{\textbullet}]
+        \textbf{Stock (01/12/2026)} : $\approx$ 29\,191 Admin + 27\,878 Prod
+        $\approx$ 57\,000 adresses (au sens Grapa ; disponibilité réelle à
+        vérifier terrain - d'où Q8).
+      \item[\textcolor{GrafanaBlue}{\textbullet}]
+        	\textbf{Potentiel de récupération} : $\approx$ 123\,000 restent à libérer sur la vague 1
+        (HP1/IT1, Noiseau, Vélizy) + SBM/AUB/MSO (hyp. 1$\times$/16 $\approx$
+        65\,000) $\Rightarrow$ \textbf{\color{GrafanaGreen}132\,000--161\,000
+        récupérables}, soit 2 à 3$\times$ le stock - 7 à 10 ans de besoins aux
+        rythmes projetés.
+      \item[\textcolor{GrafanaBlue}{\textbullet}]
+        \textbf{Q2} : le rythme baisse (IAC, Citadelle, Cœur Mobile
+        construites) mais ne tombe pas à zéro (filiales, nouveaux services,
+        projets clients).
+      \item[\textcolor{GrafanaBlue}{\textbullet}]
+        \textbf{Q4} : projection annuelle en fourchettes, hypothèses affichées
+        (consommation décroissante, libérations 2027--2030 au taux 70--85\,\%),
+        à recalculer après fiabilisation.
+    \end{itemize}
+    }
+  \end{grafanapanel}
+
+  \vspace{-20pt}
+
+  \begin{grafanapanel}{Décision demandée}
+    {\color{white}\scriptsize
+    \centering
+    \textbf{\color{GrafanaYellow}Valider la séquence Q8 $\rightarrow$ Q6
+    $\rightarrow$ Q5 (Q7 au cas par cas)}\\[3pt]
+    {\tiny et le calibrage du odèle (prototype) à T+3 mois : taux réel de récupération,
+    pente de consommation, volumes SBM/AUB/MSO - trois seuils qui confirmeront
+    ou corrigeront la trajectoire.}
+    }
+  \end{grafanapanel}
+
+  \vspace{-6pt}
+
+  \centering
+  {\tiny\color{GrafanaYellow}
+  L'IPv6 n'est pas la réponse à la pénurie à court terme - le recyclage l'est.
+  \textbf{L'IPv6 est la réponse à la pérennité.}
+  }
+
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% SOMMAIRE
+% ------------------------------------------------------------------
+\begin{frame}[label=sommaire]{Sommaire}
+  \centering
+  \vfill
+
+  \begin{columns}[t,onlytextwidth]
+
+    \begin{column}{0.46\textwidth}
+      \vspace{-8pt}
+      {\color{GrafanaBlue}\scriptsize\bfseries IPv4 et qualité des données}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre1}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Q1 - Volumes disponibles aujourd'hui
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre2}{%
+          \parbox{\linewidth}{\raggedleft
+            \color{GrafanaBlue}\tiny\bfseries
+            Q2 - Volumes nécessaires pour les prochaines années :
+            le rythme devrait-il baisser ?
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre3}{%
+          \parbox{\linewidth}{\raggedleft
+            \color{GrafanaBlue}\tiny\bfseries
+            Q3 - Volumes libérés par les décommissionnements
+            de SBM, puis d'AUB et MSO
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{projection-potentiel}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Projection - Potentiel de récupération et trajectoire 2027–2030+
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre4}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Q4 - Projection annuelle par type d'adresse IP
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre5}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Q6 - Accélérer la libération des IPv4 de bout en bout ?
+          }%
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \vspace{-8pt}
+      {\color{GrafanaBlue}\tiny\bfseries Transition IPv6}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre6}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Q5 - IPv6 pour des besoins clients spécifiques :
+            deux approches, deux profils de risque
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre7}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Q7 - Accélérer la transition IPv6 avec des passerelles :
+            approche multiobjectif et cas pratique
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre8}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            8 - Prototype : gérer le patrimoine IP (IPv4/IPv6)
+            et chiffrer les décisions
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{chapitre9}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            9 - Prototype intégré demain au jumeau numérique PFC
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{analyse-economique}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            10--13 - Rentabilité LPM, valeur des IPv4,
+            arbitrages 2027 et vague IA
+          }%
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{}
+        \hyperlink{annexe}{%
+          \parbox{\linewidth}{\raggedright
+            \color{GrafanaBlue}\tiny\bfseries
+            Annexe
+          }%
+        }
+      \end{grafanapanel}
+
+    \end{column}
+
+  \end{columns}
+
+  \vfill
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 1 - Q1 : VOLUMES DISPONIBLES AUJOURD'HUI
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre1]
+  {Q1 - Volumes disponibles aujourd'hui}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  \vspace{-6pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{IPv4 Admin}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.24\textheight,
+          keepaspectratio
+        ]{IPv4_Admin}
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{IPv4 Production}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.24\textheight,
+          keepaspectratio
+        ]{IPv4_Prod}
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Synthèse et disponibilité réelle}
+        {\color{white}\tiny
+
+        \textbf{\color{GrafanaBlue}Stocks Grapa au 1\textsuperscript{er} décembre 2026}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Admin : environ 29\,191 adresses IPv4.
+          \item Production : environ 27\,878 adresses IPv4.
+          \item Total : environ 57\,000 adresses.
+        \end{itemize}
+
+        \vspace{3pt}
+
+        \textbf{\color{GrafanaOrange}Précaution de lecture}
+
+        Sur les cinq dernières années, la consommation observée varie selon les
+        périodes et les types d’adresses. La projection doit donc être considérée
+        comme indicative.
+        Elle ne tient pas encore compte des décommissionnements prévus en 2027,
+        notamment IT1, Noiseau et Vélizy, ni des adresses qui seront
+        effectivement récupérables et réutilisables.
+
+        \vspace{3pt}
+        La disponibilité réelle ne peut donc pas être déduite du seul stock
+        Grapa : elle doit être vérifiée dans le référentiel et sur le terrain.
+        L’écart entre ces deux sources rend l’estimation incertaine ; c’est
+        pourquoi la fiabilisation des données (Q8) est directement liée à
+        cette question.
+        }
+      \end{grafanapanel}
+
+    \end{column}
+
+  \end{columns}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 2 - Q2 : LE RYTHME VA-T-IL BAISSER ?
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre2]
+  {Q2 - Le rythme va-t-il baisser ? Oui, mais pas à zéro}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Une baisse attendue de la consommation d’infrastructure}
+        {\color{white}\tiny
+        La construction d’IAC, Citadelle et Cœur Mobile étant achevée,
+        la consommation liée à l’expansion des infrastructures devrait
+        mécaniquement diminuer.
+
+        \vspace{5pt}
+
+        \textbf{\color{GrafanaOrange}Hypothèse de travail}
+
+        Les hypothèses de consommation seront définies à partir des données
+        fiabilisées de Grapa (Q8). Elles distingueront les besoins
+        d’infrastructure des besoins liés aux services et aux clients.
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Les besoins ne tomberont pas à zéro, y compris sur le legacy}
+        {\color{white}\tiny
+        Des besoins IPv4 subsisteront, notamment pour :
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item la croissance organique des projets et des infrastructures,
+          \item les nouvelles plateformes comme Archibal,
+          \item les nouveaux besoins clients.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Confirmer la tendance dans les données}
+        {\color{white}\tiny
+        Analyser les graphiques IPv4\_Admin et IPv4\_Prod sur les deux
+        dernières années, par infrastructure.
+
+        \vspace{5pt}
+
+        \textbf{\color{GrafanaOrange}Méthode proposée}
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item Isoler la consommation d’infrastructure de la consommation
+                services/clients dans l’export Grapa.
+          \item Calculer la pente des deux dernières années par infrastructure
+                (période post-construction).
+          \item Projeter les besoins 2027-2030 en deux postes :
+                infrastructure (pente observée) et services/clients (tendance
+                maintenue, croisée avec le portefeuille projets).
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Conclusion}
+        {\color{white}\tiny
+        La consommation d’infrastructure devrait décroître, tandis que
+        les besoins liés aux services et aux clients devraient se maintenir.
+
+        \vspace{5pt}
+
+        \textbf{\color{GrafanaBlue}À retenir :}
+        prévoir une baisse du rythme de consommation, mais pas un
+        plateau nul. La projection devra être ajustée à partir des
+        tendances observées et des besoins résiduels.
+        }
+      \end{grafanapanel}
+    \end{column}
+
+  \end{columns}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 3 - Q3 : VOLUMES LIBÉRÉS PAR LES DÉCOMMISSIONNEMENTS
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre3]
+  {Q3 - Les volumes libérés par les décommissionnements de SBM, puis d’AUB et MSO ?}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  {\color{GrafanaBlue}\scriptsize
+  Finissons d’abord le décommissionnement en cours, lancé en 2023\ldots
+  }
+
+  \vspace{-16pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Cube HP1/IT1, Noiseau et Vélizy - production}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.24\textheight,
+          keepaspectratio
+        ]{IPv4_Prod_decom}
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Cube HP1/IT1, Noiseau et Vélizy - administration}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.24\textheight,
+          keepaspectratio
+        ]{IPv4_Admin_decom}
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Décommissionnement HP1/IT1, Noiseau et Vélizy}
+        {\color{white}\tiny
+
+        \textbf{\color{GrafanaBlue}123\,000 IPv4 à récupérer}
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item Cube HP1/IT1 : 44\,000 traitées sur 81\,000
+          \item Noiseau : 39\,000 sur 87\,000
+          \item Vélizy : 25\,000 sur 63\,000
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Décommissionnement SBM, AUB et MSO}
+        {\color{white}\tiny
+
+        \textbf{\color{GrafanaBlue}Volumes d'IPv4 à estimer}
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item Faire l'inventaire des IPv4 récupérables à partir de Grapa
+                fiabilisé (Q8).
+          \item La récupération des IPv4 n'est pas immédiate, à cause de la
+                lenteur de la suppression des flux.
+          \item Sur un volume théorique d'un bloc /16, on estime le taux de
+                récupération à 80\,\%.
+        \end{itemize}
+
+        \vspace{3pt}
+        }
+      \end{grafanapanel}
+
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+% SLIDE : Projection et potentiel de récupération IPv4
+% ------------------------------------------------------------------
+\begin{frame}[label=projection-potentiel]
+  \frametitle{Projection et potentiel de récupération IPv4}
+
+  \vspace{-6pt}
+  \retoursommaire
+
+  \vspace{-10pt}
+  {\color{GrafanaBlue}\tiny
+  Q1 à Q4 - SBM, AUB et MSO : hypothèse de  l'équivalent d'1 bloc /16 ( 65k IPv4) ,
+  à confirmer avec les données Grapa fiabilisées (Q8).
+  }
+
+
+  \begin{columns}[T,onlytextwidth]
+
+    % ------------------ Colonne gauche ------------------
+    \begin{column}{0.49\textwidth}
+  \vspace{-10pt}
+      \begin{grafanapanel}{Potentiel de récupération (taux hypothétique : 70--85\,\%)}
+        {\color{white}\tiny
+        \centering
+        \resizebox{\linewidth}{!}{%
+          \begin{tabular}{@{}lrrr@{}}
+            \toprule
+            {\color{GrafanaOrange}\bfseries Périmètre} &
+            {\color{GrafanaOrange}\bfseries Brut} &
+            {\color{GrafanaOrange}\bfseries Libéré} &
+            {\color{GrafanaOrange}\bfseries Estimé} \\
+            \midrule
+            HP1/IT1, Noiseau, Vélizy
+              & 231\,000 & 108\,000 & 86\,000--105\,000 \\
+            SBM + AUB + MSO
+              & 65\,536 & -- & 46\,000--56\,000 \\
+            \midrule
+            {\color{GrafanaGreen}\bfseries Total}
+              & {\color{GrafanaGreen}\bfseries 296\,536}
+              & {\color{GrafanaGreen}\bfseries 108\,000}
+              & {\color{GrafanaGreen}\bfseries 132\,000--161\,000} \\
+            \bottomrule
+          \end{tabular}%
+        }
+
+        \vspace{3pt}
+        Stock Grapa au 01/12/2026 : Admin $\approx$ 29\,191,
+        Production $\approx$ 27\,878, soit environ
+        \textbf{\color{GrafanaGreen}57\,000 adresses}.
+
+        \vspace{2pt}
+        L’estimation représente environ 2 à 3 fois le stock actuel,
+        soit 7 à 10 ans de besoins aux rythmes projetés.
+        Volumes et taux à confirmer avec Grapa fiabilisé et l’inventaire terrain.
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Q2 - Une baisse, mais pas un arrêt}
+        {\color{white}\tiny
+        La construction d’IAC, Citadelle et C\oe{}ur Mobile devrait réduire
+        les besoins d’infrastructure. Des besoins subsisteront pour les
+        filiales, les nouveaux services et les projets clients.
+
+        \vspace{2pt}
+        Les hypothèses de consommation seront établies à partir des données
+        Grapa fiabilisées (Q8) et des tendances observées.
+        }
+      \end{grafanapanel}
+
+    \end{column}
+
+    % ------------------ Colonne droite ------------------
+    \begin{column}{0.49\textwidth}
+
+      \begin{grafanapanel}{Q4 - Projection annuelle indicative}
+        {\color{white}\tiny
+        \centering
+        \resizebox{\linewidth}{!}{%
+          \begin{tabular}{@{}lrrr@{}}
+            \toprule
+            {\color{GrafanaOrange}\bfseries Année} &
+            {\color{GrafanaOrange}\bfseries Libérations} &
+            {\color{GrafanaOrange}\bfseries Consommation} &
+            {\color{GrafanaOrange}\bfseries Solde annuel} \\
+            \midrule
+            2027 & 40--60 k & 15--20 k & \textcolor{GrafanaGreen}{+25 à +45 k} \\
+            2028 & 20--35 k & 10--15 k & \textcolor{GrafanaGreen}{+10 à +25 k} \\
+            2029 & 20--30 k & 10--15 k & \textcolor{GrafanaGreen}{+10 à +20 k} \\
+            2030+ & à préciser & à estimer & à recalculer \\
+            \bottomrule
+          \end{tabular}%
+        }
+
+        \vspace{3pt}
+        Solde annuel = libérations moins consommation.
+        Fourchettes indicatives, à recalculer après fiabilisation de Grapa,
+        validation des volumes récupérables et confirmation du calendrier
+        des décommissionnements.
+        }
+      \end{grafanapanel}
+
+      \begin{grafanapanel}{Priorités - Q5 à Q8}
+        {\color{white}\tiny
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{\color{GrafanaOrange}Q8 d’abord :}
+            fiabiliser Grapa et mesurer les volumes récupérables.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{\color{GrafanaOrange}Q6 ensuite :}
+            organiser les libérations et traiter les flux bloquants.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \centering
+  {\tiny\color{GrafanaText}
+    À court terme, la récupération améliore la disponibilité IPv4 ;
+    \textcolor{GrafanaGreen}{\bfseries IPv6 prépare la pérennité des infrastructures de PFC. }
+  }
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 4 - Q4 : PROJECTION ANNUELLE PAR TYPE D'ADRESSE
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre4]
+  {Q4 - Une projection annuelle par type d’adresse IP ?}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  {\color{GrafanaBlue}\scriptsize
+  Objectif : extraire les données fiabilisées, avec Grapa comme source.
+  }
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Inventaire des IPv4 par datacenter}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=3.8cm,
+          keepaspectratio
+        ]{synthese_datacenters_par_space_20261119_104319}
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Prérequis : travailler avec des données fiables (Q8)}
+        {\color{white}\tiny
+
+        \textbf{\color{GrafanaOrange}Préparation des données}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item 1 - export des données brutes de Grapa ;
+          \item 2 - analyse et fiabilisation des données via un ETL
+                \textit{(Extract, Transform, Load)} ;
+          \item 3 - réalisation d'un inventaire dont le degré d'incertitude
+                sera pris en compte dans les estimations.
+        \end{itemize}
+
+        \textbf{\color{GrafanaBlue}Actions}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Définir le périmètre et mesurer la qualité des données.
+          \item Analyser les causes des incohérences.
+          \item Mettre en œuvre les corrections et suivre leur maintien.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+
+  {\scriptsize
+  \begin{itemize}\setlength\itemsep{3pt}
+    \item[\textcolor{GrafanaOrange}{\(\blacktriangleright\)}]
+      \textcolor{GrafanaOrange}{\textbf{Évaluer précisément les IPv4 récupérables par datacenter.}}
+    \item[\textcolor{GrafanaOrange}{\(\blacktriangleright\)}]
+      \textcolor{GrafanaOrange}{\textbf{La récupération des IPv4 est un processus long , notamment à cause de la suppression des flux de production.}}
+  \end{itemize}
+  }
+\end{frame}
+
+% ------------------------------------------------------------------
+% CHAPITRE 5 - Q6 : ACCÉLÉRER LA LIBÉRATION DES IPV4
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre5]
+  {Q6 - Accélérer la libération des IPv4 de bout en bout ?}
+
+  \vspace{-16pt}
+  \retoursommaire
+
+  \begin{grafanapanel}[coltitle=GrafanaOrange]
+  {IPv6 n'est pas la réponse à la pénurie à court terme - le recyclage l'est.}
+    \centering
+    \includegraphics[
+      width=0.92\linewidth,
+      height=0.42\textheight,
+      keepaspectratio
+    ]{IPv4_Prod_decom}
+  \end{grafanapanel}
+
+  \begin{grafanapanel}{Cadencer la libération des IPv4 devient critique (Q6)}
+    {\color{white}\tiny
+    \begin{itemize}\setlength\itemsep{3pt}
+      \item[\textcolor{GrafanaOrange}{\textbullet}]
+        \textbf{\color{GrafanaOrange}La vitesse de libération n’est plus une
+        optimisation : c’est une variable déterminante pour maintenir
+        l’équilibre.}
+      \item[\textcolor{GrafanaOrange}{\textbullet}]
+        \textbf{Accélérer les décommissionnements d’IT1/HP1, Noiseau,
+        Vélizy, Lyon et SBM permettrait de prolonger la disponibilité
+        au-delà de 2030.}
+      \item[\textcolor{GrafanaOrange}{\textbullet}]
+        \textbf{Q8 - qualité des données : plus le stock disponible
+        diminue, plus il est important de connaître précisément son
+        contenu. L’inventaire par site et la mesure du taux réel de
+        récupération deviennent indispensables.}
+    \end{itemize}
+    }
+  \end{grafanapanel}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 6 - Q5 : IPV6 POUR DES BESOINS CLIENTS SPÉCIFIQUES
+% ------------------------------------------------------------------
+\begin{frame}[label=chapitre6]
+  {Q5 - IPv6 pour des besoins clients spécifiques : deux approches, deux profils de risque}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  {\color{GrafanaBlue}\scriptsize
+  Deux démarches distinctes : faire évoluer l’infrastructure vers le
+  dual-stack, ou intégrer IPv6 à un projet client selon son besoin.
+  }
+
+  \vspace{-8pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    % ------------------ Approche infrastructure ------------------
+    \begin{column}{0.49\textwidth}
+
+      \begin{grafanapanel}{Approche infrastructure - migration progressive en dual-stack}
+        {\color{white}\tiny
+        Il y a 6 ans nous décidions que notre stratégie de transition vers IPv6 serait le dual-stack :  IPv4 et IPv6 coexistent pendant la migration.
+
+        \vspace{4pt}
+        Évolution progressive, sans bascule générale simultanée ; chaque
+        projet migre à son rythme et conserve IPv4 pendant la transition.
+
+        \vspace{4pt}
+        Une fois IPv6 maîtrisé et les dépendances vérifiées ( outils d'infra et du SI ) , certains
+        services évolueront vers un fonctionnement
+        \textbf{\color{GrafanaBlue}IPv6-only}, si le contexte le permet.
+
+        \vspace{4pt}
+        \textbf{\color{GrafanaGreen}Atouts :} standardisation, montée en
+        compétences mutualisée, réutilisabilité, rythme maîtrisé.
+        }
+      \end{grafanapanel}
+
+    \end{column}
+
+    % ------------------ Approche projet client ------------------
+    \begin{column}{0.49\textwidth}
+
+\begin{grafanapanel}[colframe=GrafanaRed,coltitle=GrafanaText,
+  top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+{Approche projet client , du  sur-mesure sur infras standardisées}
+  {\color{white}\tiny
+  Déployer un projet client IPv6 en sur-mesure sur des infrastructures
+  standardisées comme celles d'Orange/PFC (IRAD, INFRABLOC,  IAC)
+  peut devenir un véritable défi :
+  \textbf{\color{GrafanaRed}tous les risques du sur-mesure} :
+  \begin{itemize}\setlength\itemsep{1pt}
+    \item[\textcolor{GrafanaRed}{\textbullet}]
+      \textbf{Pas de prédictibilité} : un design spécifique échappe aux
+      procédures, aux outils et aux tests standardisés du socle ;
+    \item[\textcolor{GrafanaRed}{\textbullet}]
+      \textbf{Effets de bord} : l'îlot interagit avec des infras
+      communes ; chaque écart se paie sur les autres services ;
+    \item[\textcolor{GrafanaRed}{\textbullet}]
+      \textbf{Coût} : configuration, diagnostic et support distincts
+      pour un seul client, à chaque évolution ;
+    \item[\textcolor{GrafanaRed}{\textbullet}]
+      \textbf{Perte de compétences} : le savoir se concentre sur une
+      équipe projet et s'érode avec elle - le socle de nos infra ne progresse pas.
+  \end{itemize}
+  }
+\end{grafanapanel}
+
+
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+
+  {\scriptsize
+  \begin{itemize}\setlength\itemsep{3pt}
+    \item[\textcolor{GrafanaOrange}{\(\blacktriangleright\)}]
+      \textcolor{GrafanaOrange}{\textbf{
+       Nos infras gagnent leur efficacité par la mutualisation; le sur-mesure la détruit : ne passe pas à l'échelle, un coût unitaire non négligeable, risques pour tous les services qui partagent la plateforme. 
+      }}
+  \end{itemize}
+  }
+
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 7 - Q7 : APPROCHE MULTIOBJECTIF ET CAS PRATIQUE
+% ------------------------------------------------------------------
+
+\begin{frame}[label=chapitre7]
+  {Q7 - Accélérer la transition IPv6 avec des passerelles : approche multiobjectif et cas pratique}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  {\color{GrafanaBlue}\scriptsize
+  Comparaison des scénarios de transition sur des critères mesurables.
+  }
+
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[top=2pt,bottom=2pt]{Analyse multi-objectif - critères communs}
+        {\color{white}\tiny
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Performance} : latence, gigue, débit, capacité.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Compatibilité} : réseaux, équipements, applications, outils.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Sécurité et résilience} : maîtrise des flux, pannes.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Exploitabilité} : supervision, diagnostic, maintenance.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Coût et délais} : investissement, charge opérationnelle.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+      \vspace{2pt}
+
+      \begin{grafanapanel}[colframe=GrafanaOrange,coltitle=GrafanaOrange,
+        top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+      {Règle de décision}
+        {\color{white}\tiny
+        \centering
+        Comparer les options sur des critères \textbf{mesurables et
+        documentés} - jamais sur des préférences. Passerelles : cas par cas,
+        bornés dans le temps, avec trajectoire de retrait écrite.
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[top=2pt,bottom=2pt]{Cas pragmatique d'implémentation}
+        {\color{white}\tiny
+        Étudier un service représentatif pour valider une trajectoire
+        concrète:
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Décrire le service, ses flux et ses dépendances.
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Vérifier la compatibilité IPv6 des composants.
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Définir un pilote et ses critères de succès.
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Tester performances, résilience et exploitation.
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Documenter résultats et conditions de généralisation.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+      \vspace{2pt}
+
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=GrafanaGreen,
+        top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+      {Résultat attendu}
+        {\color{white}\tiny
+        \centering
+        Une décision étayée par l'analyse et le retour d'expérience du
+        \textbf{prototype}.
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% CHAPITRE 8 - PROTOTYPE D'ÉVALUATION DES SCÉNARII IPV6
+% ------------------------------------------------------------------
+
+\begin{frame}[label=chapitre8]
+  {8 - Prototype de gestion du patrimoine IP (IPv4/IPv6) et d'aide à la décision}
+
+  \vspace{-8pt}
+  \retoursommaire
+
+  \vspace{-8pt}
+  {\color{GrafanaBlue}\scriptsize
+  Le prototype ne couvre pas que la transition IPv6 : il gère le patrimoine
+  IPv4 (inventaire, recouvrements, potentiel de récupération) et outille la décision
+  sur les deux protocoles.
+  }
+
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+
+      \begin{grafanapanel}{1 - Visualiser les infrastructures tirées de Grapa}
+        {\color{white}\tiny
+        Le prototype consomme l'export Grapa fiabilisé (ETL) et produit une
+        vue exploitable du patrimoine réel : inventaire par datacenter et par
+        espace, détection des recouvrements 10.x/16, cartographie des
+        adresses par site.
+
+        \vspace{3pt}
+        \textcolor{GrafanaOrange}{$\Rightarrow$ La visibilité demandée par les
+        clients commence ici : un référentiel que l'on peut montrer et
+        interroger, pas un tableur.}
+        }
+      \end{grafanapanel}
+
+      \vspace{3pt}
+
+      \begin{grafanapanel}{2 - Expérimenter l'analyse multi-objectif}
+        {\color{white}\tiny
+        Chaque scénario de transition (dual-stack, passerelles, IPv6-only,
+        translation, tunneling ) est noté sur les critères communs : performance, coût,
+        exploitabilité, passage à l'échelle, end-to-end.
+
+        \vspace{3pt}
+        \textcolor{GrafanaOrange}{$\Rightarrow$ Les arbitrages Q5/Q7 cessent
+        d'être des opinions : ils deviennent des comparaisons chiffrées,
+        reproductibles et contestables - c'est voulu.}
+        }
+      \end{grafanapanel}
+
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+
+      \begin{grafanapanel}{3 - Affiner le modèle avec les données réelles}
+        {\color{white}\tiny
+        Le modèle est calibré en boucle : chaque mesure terrain (taux de
+        récupération réel, consommation par infrastructure, latence observée)
+        réajuste les paramètres.
+
+        \vspace{3pt}
+        \textcolor{GrafanaOrange}{$\Rightarrow$ Si la simulation est contredite
+        par le terrain, on corrige le modèle - ce qu'aucune intuition ni aucun
+        projet sur papier ne permet.}
+        }
+      \end{grafanapanel}
+
+      \vspace{3pt}
+
+      \begin{grafanapanel}[colframe=GrafanaGreen,coltitle=GrafanaGreen,
+        top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+      {État d'avancement - ce qui existe, ce qui reste}
+        {\color{white}\tiny
+        \textbf{\color{GrafanaGreen}Déjà opérationnel :} chaîne ETL complète
+        (extraction, fiabilisation, chargement des exports Grapa),
+        visualisation du patrimoine, premiers modules d'analyse.
+
+        \vspace{3pt}
+        \textbf{\color{GrafanaOrange}Prochaines étapes :} entraînement du
+        modèle avec les données terrain (taux réel de récupération, pente de
+        consommation observée, workloads ..), puis affinage itératif avec les équipes.
+
+        \vspace{3pt}
+        \textcolor{GrafanaOrange}{$\Rightarrow$ L'outillage existe ; la
+        précision viendra des données - c'est le sens du calibrage T+3 mois
+        proposé dans la décision demandée.}
+        }
+      \end{grafanapanel}
+
+      \vspace{3pt}
+
+      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=GrafanaPurple,top=2pt,bottom=2pt,coltitle=black]
+      {Cap demain - du prototype au jumeau numérique de gestion des IP}
+        {\color{white}\tiny
+        Avec l'ambition et les données terrain, le prototype devient un
+        \textbf{jumeau numérique} : l'état du patrimoine IP rafraîchi en
+        continu depuis Grapa, la simulation des scénarios de transition et
+        le pilotage des arbitrages IPv4/IPv6 dans un référentiel unique.
+
+        \vspace{3pt}
+        \textcolor{GrafanaPurple}{$\Rightarrow$ Un actif décisionnel qui
+        s'apprécie avec le temps : chaque donnée fiabilisée l'enrichit,
+        chaque décision arbitrée avec lui documente le socle.}
+        }
+      \end{grafanapanel}
+
+      \vspace{3pt}
+
+      \begin{grafanapanel}{4 - Vérifier les hypothèses et documenter}
+        {\color{white}\tiny
+        Les hypothèses H1--H7 (passage à l'échelle, performance des flux,
+        part des flux non locaux, exploitabilité et coût, applications
+        sensibles, flux inter-DC, compatibilité et trajectoire) deviennent
+        \textbf{testables} : chacune est associée à une donnée, un seuil et
+        un test.
+
+        \vspace{3pt}
+        \textcolor{GrafanaOrange}{$\Rightarrow$ Le prototype documente et rend
+        explicites les règles de décision : toute médiation, toute exception
+        a un chiffre, une date de péremption et un critère de retrait.}
+        }
+      \end{grafanapanel}
+
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \centering
+  {\scriptsize\color{GrafanaText}
+    Ne me demandez pas de croire au prototype, demandez-lui le chiffre.
+    \textcolor{GrafanaGreen}{\bfseries S'il se trompe, on corrige le modèle -
+    et le modèle s'améliore.}
+  }
+\end{frame}
+
+% ==================================================================
+% CHAPITRE 9 - Prototype intégré demain au jumeau numérique de PFC
+% ==================================================================
+\hypertarget{chapitre9}{}
+
+\begin{frame}[label=chapitre9]
+  { 9 - Prototype intégré demain au jumeau numérique de PFC}
+
+  \vspace{-16pt}
+  \retoursommaire
+
+% ------------------ Demain : AI Computing ------------------
+  \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=GrafanaPurple,coltitle=black]
+  { Outils de simulation de calcul d'impact de la transition IPv6 produit par le jumeau numérique PFC }
+    {\color{white}\tiny
+    \centering
+    \begin{tikzpicture}[
+      x=1cm, y=1cm,
+      etape/.style={
+        draw=GrafanaBorder, line width=0.8pt, rounded corners=2pt,
+        fill=GrafanaPanel, text=GrafanaText, align=center,
+        text width=2.55cm, minimum height=0.95cm, font=\scriptsize\bfseries
+      },
+      fleche/.style={draw=GrafanaPurple, line width=1.1pt, -{Latex[length=3mm]}}
+    ]
+      \node[etape, draw=GrafanaBlue, text=GrafanaBlue] (a2) at (0,0)
+        {\textcolor{GrafanaBlue}{Règles métier IPv6 du Prototype}\\[-1pt]{\tiny}};
+      \node[etape, draw=GrafanaPurple, text=GrafanaPurple] (b2) at (3.35,0)
+        {\textcolor{GrafanaPurple}{Agent LLM}\\[-1pt]{\tiny raisonne sur la donnée, appelle les outils}};
+      \node[etape, draw=GrafanaGreen, text=GrafanaGreen] (c2) at (6.7,0)
+        {\textcolor{GrafanaGreen}{Jumeau numérique PFC }\\[-1pt]{\tiny simule, valide, corrige}};
+      \node[etape, draw=GrafanaGreen] (d2) at (10.05,0)
+        {\textcolor{GrafanaGreen}{Calcul d'impact, analyse multi-objectifs}\\[-1pt]{\tiny aide à la décision}};
+      \draw[fleche] (a2) -- (b2);
+      \draw[fleche] (b2) -- (c2);
+      \draw[fleche] (c2) -- (d2);
+     \draw[fleche, dashed] (c2) to[bend left=25]
+  node[above, yshift=-10pt, font=\tiny, text=GrafanaText]
+  {boucle de correction} (b2);
+
+      \node[font=\tiny, text=GrafanaText, align=center, text width=4cm] at (5.0,-1.5)
+        {la phrase métier entre, le code validé sort -\\ la donnée et la simulation remplacent le script};
+    \end{tikzpicture}
+    }
+  \end{grafanapanel}
+
+  \vspace{-18pt}
+
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+     \begin{grafanapanel}[colframe=GrafanaBlue,coltitle=black]{Règles métiers transition IPv6}
+        {\color{black}\tiny
+        \begin{itemize}\setlength\itemsep{1pt}
+            \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{ Interpréter} les règles métiers de transition IPv6  
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Proposer} une décision ou une action de transition IPv6, en s'appuyant sur ces règles.  
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Expliquer} sa réponse et signaler les incohérences ou informations manquantes. 
+                \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+     \begin{grafanapanel}[colframe=GrafanaGreen,,coltitle=black]{Jumeau Numérique PFC}
+       {\color{black}\tiny
+        \begin{itemize}\setlength\itemsep{1pt}
+            \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{S'alimente} du SOT Netbox de LAN DC  
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{S'alimente} des référentiels ( Grapa, 26E, Mage, uCMDB , BEM )  
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Simule} les scénarios métiers
+            \item[\textcolor{GrafanaOrange}{\textbullet}]
+            \textbf{Corrige} l'agent à partir des résultats.
+        \end{itemize}
+                }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{1pt}
+  \centering
+  {\tiny\color{GrafanaText}
+{\linespread{0.9}\selectfont
+\textbf{\color{GrafanaYellow} C'est l'émergence ici de l'AI Computing, qui devient un levier clé pour accélérer la transformation numérique et accompagner la montée en puissance des infrastructures IPv6.}
+}
+
+ }
+
+\end{frame}
+
+
+
+\input{volet_economique_ia.tex}
+
+% ------------------------------------------------------------------
+% CONCLUSION
+% ------------------------------------------------------------------
+\begin{frame}[label=conclusion]
+  {Conclusion}
+
+  \vspace{-8pt}
+  \retoursommaire
+  \vspace{2pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt]
+      {Ce que les données nous ont appris}
+        {\color{white}\tiny
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Notre disponibilité IPv4 ne se lit pas dans un stock : elle se
+            mesure dans un référentiel fiabilisé et sur le terrain (Q1, Q8).
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            Le potentiel de récupération des décommissionnements est réel et mesurable :
+            2 à 3$\times$ le stock actuel, sous hypothèses affichées (Q3, Q4).
+          \item[\textcolor{GrafanaBlue}{\textbullet}]
+            La variable de contrôle n'est pas le volume, c'est la
+            \textbf{cadence de libération} (Q6).
+        \end{itemize}
+        }
+      \end{grafanapanel}
+
+      \vspace{3pt}
+
+      \begin{grafanapanel}[top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt]
+      {Ce que je demande aujourd'hui}
+        {\color{white}\tiny
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            Valider la séquence \textbf{Q8 $\rightarrow$ Q6 $\rightarrow$ Q5}
+            (Q7 au cas par cas).
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            Sanctuariser les ressources flux pour tenir le calendrier de
+            libération.
+          \item[\textcolor{GrafanaOrange}{\textbullet}]
+            Confirmer le calibrage du prototype à T+3 mois : trois seuils
+            chiffrés qui confirmeront ou corrigeront la trajectoire.
+        \end{itemize}
+        }
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}[top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt]
+      {La trajectoire retenue}
+        {\color{white}\tiny
+        \centering
+        {\scriptsize\bfseries
+          \textcolor{GrafanaOrange}{Fiabiliser} $\rightarrow$
+          \textcolor{GrafanaOrange}{Libérer} $\rightarrow$
+          \textcolor{GrafanaBlue}{Dual-stack} $\rightarrow$
+          \textcolor{GrafanaGreen}{IPv6-only}
+        }\\[1pt]
+        Une trajectoire sans big bang, pilotée service par service.
+        }
+      \end{grafanapanel}
+
+      \vspace{2pt}
+
+      \begin{grafanapanel}[colframe=GrafanaPurple,coltitle=GrafanaPurple,
+        top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+      {Demain, si nous avons l'ambition : le jumeau numérique de gestion des IP}
+        {\color{white}\tiny
+        Aujourd'hui un prototype ; demain, avec les données terrain et le
+        rafraîchissement continu depuis Grapa, le tout ingéré par le \textbf{jumeau numérique PFC} :
+        l'état réel du patrimoine IP, la simulation des scénarios et le
+        pilotage de la transition IPv6 dans un référentiel vivant.
+        \textcolor{GrafanaPurple}{$\Rightarrow$ Un actif décisionnel qui
+        s'apprécie avec le temps.}
+        }
+      \end{grafanapanel}
+
+      \vspace{2pt}
+
+      \begin{grafanapanel}[colframe=GrafanaYellow,coltitle=GrafanaYellow,
+        top=1.5pt,bottom=1.5pt,toptitle=2pt,bottomtitle=2pt,left=3pt,right=3pt,coltitle=black]
+      {À retenir}
+        {\color{white}\tiny
+        \centering
+        \textbf{\color{GrafanaYellow}L'IPv6 n'est pas la réponse à la
+        pénurie --- le recyclage l'est.}\\[1pt]
+        \textbf{\color{GrafanaGreen}L'IPv6 est la réponse à la pérennité.}
+        }
+      \end{grafanapanel}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \centering
+  {\tiny\color{GrafanaBorder}
+    Emmanuel Marcon - Orange/OF/DTOF/PFC/INFRAS/RS/EASI - 12/2026
+  }
+\end{frame}
+
+
+
+% ------------------------------------------------------------------
+% SLIDE DE SÉPARATION - ANNEXE
+% ------------------------------------------------------------------
+\begin{frame}[plain,label=annexe]
+  \centering
+  \vfill
+  {\color{GrafanaBlue}\LARGE\bfseries Annexe}
+  \vfill
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% ANNEXE 1a - PROTOTYPE ET ETL : COPIES D'ÉCRAN
+% ------------------------------------------------------------------
+\begin{frame}[label=annexe1a]
+  {Annexe 1-Prototype et chaîne ETL:aperçu des fonctions opérationnelles 1/2}
+
+  \vspace{-10pt}
+  \retoursommaire
+  \vspace{-8pt}
+
+  {\color{GrafanaBlue}\scriptsize
+  Illustration de l'outillage déjà opérationnel : extraction et fiabilisation
+  des données Grapa (ETL), visualisation et analyse des scénarios de transition.
+  }
+
+\vspace{-12pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Chaîne ETL - extraction et visualisation}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.62\textheight,
+          keepaspectratio
+        ]{IHM_prototype}
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Détection des recouvrements 10.x/16}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.62\textheight,
+          keepaspectratio
+        ]{recouvrement_10.x}
+      \end{grafanapanel}
+    \end{column}
+
+  \end{columns}
+
+  \vspace{2pt}
+  {\tiny\color{GrafanaText}
+  \textcolor{GrafanaGreen}{\bfseries Le prototype existe et doit évoluer ;
+  la précision viendra de l'entraînement avec les données terrain.}
+  }
+\end{frame}
+
+
+
+% ------------------------------------------------------------------
+% ANNEXE 1b - PROTOTYPE ET ETL : COPIES D'ÉCRAN
+% ------------------------------------------------------------------
+\begin{frame}[label=annexe1b]
+  {Annexe 1-Prototype et chaîne ETL:aperçu des fonctions opérationnelles 2/2}
+
+ 
+  \vspace{-10pt}
+  \retoursommaire
+  \vspace{-8pt}
+
+\vspace{-12pt}
+
+  \begin{columns}[T,onlytextwidth]
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Visualisation du patrimoine par site et par espace}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.62\textheight,
+          keepaspectratio
+        ]{ipv4_by_site_infras}
+      \end{grafanapanel}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{grafanapanel}{Analyse multi-objectifs des scénarios de transition}
+        \centering
+        \includegraphics[
+          width=\linewidth,
+          height=0.62\textheight,
+          keepaspectratio
+        ]{analyse_multi_objectifs}
+      \end{grafanapanel}
+    \end{column}
+
+  \end{columns}
+
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% ANNEXE 2 - TRANSITION IPV6 : ARBITRER SELON UNE VISION GLOBALE
+% ------------------------------------------------------------------
+
+\begin{frame}[label=annexe2]
+  {Annexe 2 - Arbitrer la transition IPv6 selon une vision globale}
+
+  \vspace{-6pt}
+  \retoursommaire
+  \vspace{-8pt}
+
+  \begin{grafanapanel}[height=0.78\textheight,valign=center]
+    {Boussole de décision - évaluer les options de transition de bout en bout}
+
+    \centering
+
+    \begin{tikzpicture}[
+      x=1cm,
+      y=1cm,
+      every node/.style={font=\sffamily},
+      dimension/.style={
+        draw=GrafanaBorder,
+        line width=0.8pt,
+        rounded corners=3pt,
+        fill=GrafanaPanel,
+        text=GrafanaText,
+        align=center,
+        text width=3.0cm,
+        minimum height=0.82cm,
+        font=\scriptsize\bfseries
+      },
+      link/.style={
+        draw=GrafanaBorder,
+        line width=1.1pt
+      }
+    ]
+
+      % Liens en arrière-plan
+      \draw[link] (0,0) -- (-3.55,1.55);
+      \draw[link] (0,0) -- (0,2.0);
+      \draw[link] (0,0) -- (3.55,1.55);
+      \draw[link] (0,0) -- (-3.55,-1.55);
+      \draw[link] (0,0) -- (0,-2.0);
+      \draw[link] (0,0) -- (3.55,-1.55);
+
+      % Centre : décision managériale
+      \node[
+        circle,
+        draw=GrafanaBlue,
+        line width=1.4pt,
+        fill=GrafanaBg,
+        text=white,
+        minimum size=2.65cm,
+        align=center
+      ] at (0,0) {%
+        {\color{GrafanaBlue}\Large\bfseries IPv6}\\[-1pt]
+        {\tiny Décision}\\
+        {\tiny de transition}
+      };
+
+      % Six dimensions d'évaluation
+      \node[dimension, draw=GrafanaOrange, text=GrafanaOrange]
+        at (-3.55,1.55) {COÛT\\[-1pt]\textcolor{GrafanaText}{\tiny investissement et exploitation}};
+
+      \node[dimension, draw=GrafanaGreen, text=GrafanaGreen]
+        at (0,2.0) {PERFORMANCE\\[-1pt]\textcolor{GrafanaText}{\tiny capacité et qualité de service}};
+
+      \node[dimension, draw=GrafanaBlue, text=GrafanaBlue]
+        at (3.55,1.55) {EXPLOITABILITÉ\\[-1pt]\textcolor{GrafanaText}{\tiny supervision et compétences}};
+
+      \node[dimension, draw=GrafanaPurple, text=GrafanaPurple]
+        at (-3.55,-1.55) {PASSAGE À L'ÉCHELLE\\[-1pt]\textcolor{GrafanaText}{\tiny sites, services et volumes}};
+
+      \node[dimension, draw=GrafanaYellow, text=GrafanaYellow]
+        at (0,-2.0) {COMPLEXITÉ\\[-1pt]\textcolor{GrafanaText}{\tiny architecture et migration}};
+
+      \node[dimension, draw=GrafanaRed, text=GrafanaRed]
+        at (3.55,-1.55) {END-TO-END\\[-1pt]\textcolor{GrafanaText}{\tiny service, réseau et sécurité}};
+
+    \end{tikzpicture}
+
+    \vspace{5pt}
+
+    {\scriptsize
+      \color{GrafanaText}
+      Arbitrer les compromis pour construire une trajectoire
+      \textcolor{GrafanaGreen}{\bfseries soutenable},
+      \textcolor{GrafanaBlue}{\bfseries mesurable} et
+      \textcolor{GrafanaOrange}{\bfseries déployable}.
+    }
+
+  \end{grafanapanel}
+\end{frame}
+
+
+% ------------------------------------------------------------------
+% ANNEXE 3 - ANALYSE MULTI-OBJECTIFS
+% ------------------------------------------------------------------
+\dashboardslideDeuxBlocs[annexe3]
+{Annexe 3 - Analyse multi-objectifs}
+{%
+{\scriptsize
+\textcolor{GrafanaOrange}{\textbf{Évaluer la transition IPv6 : approche multiobjectif et cas pratique d’implémentation des passerelles}}
+}\vspace{-8pt}
+\begin{columns}[T,onlytextwidth]
+
+  % ------------------ COLONNE 1 : H1 à H4 ------------------
+  \begin{column}{0.49\textwidth}
+
+    \begin{grafanapanel}{H1 - Passage à l’échelle}
+    {\color{white}\tiny
+    La charge des mécanismes avec état dépend du nombre de sessions,
+    de leur durée et du débit de création des flux.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Tester les scénarios à charge représentative et en croissance.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{H2 - Performance des flux de bout en bout}
+    {\color{white}\tiny
+    Les passerelles et traitements intermédiaires peuvent affecter
+    la latence, la gigue et le débit, selon le chemin et la charge.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Mesurer les effets sur les flux et services représentatifs.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{H3 - Part des flux non locaux}
+    {\color{white}\tiny
+    Hypothèse à vérifier : une part importante des flux micro-services
+    traverse au moins un composant réseau intermédiaire.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Quantifier ces flux et le coût associé aux traversées.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{H4 - Exploitabilité et coût}
+    {\color{white}\tiny
+    La diversité des composants et des configurations peut accroître
+    les besoins de supervision, de diagnostic et de maintenance.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Comparer le coût total et la charge d’exploitation.}}
+    \end{grafanapanel}
+
+  \end{column}
+
+  % ------------------ COLONNE 2 : H5 à H7 + critères ------------------
+  \begin{column}{0.49\textwidth}
+
+    \begin{grafanapanel}{H5 - Applications sensibles}
+    {\color{white}\tiny
+    Les flux voix et média sont sensibles à la latence, à la gigue
+    et aux interruptions ; leur compatibilité dépend du mécanisme retenu.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Valider les usages critiques par des tests.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{H6 - Flux inter-DC et résilience}
+    {\color{white}\tiny
+    Les traversées inter-DC et les dépendances à des passerelles
+    peuvent influencer performance, disponibilité et diagnostic.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Évaluer les chemins, la redondance et les modes de panne.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{H7 - Compatibilité et trajectoire}
+    {\color{white}\tiny
+    La transition dépend de la prise en charge IPv6 par les applications,
+    les plateformes, les outils et les partenaires.\\[-2pt]
+    \textcolor{GrafanaOrange}{$\Rightarrow$ Privilégier une migration progressive et réversible.}}
+    \end{grafanapanel}
+
+    \begin{grafanapanel}{Critères de comparaison}
+    {\color{white}\tiny
+    \centering
+    \textbf{\textcolor{GrafanaGreen}{Mesurer : performance, capacité, exploitabilité et coût.}}\\
+    \textbf{\textcolor{GrafanaBlue}{Vérifier : compatibilité, sécurité et résilience.}}\\
+    \textbf{\textcolor{GrafanaOrange}{Comparer les scénarios sur des charges représentatives.}}
+    }
+    \end{grafanapanel}
+
+  \end{column}
+\end{columns}
+}
+
+
+
+
+% ------------------------------------------------------------------
+% ANNEXE 4 - IPv6 socle majeur de la modernisation de nos réseaux 
+% ------------------------------------------------------------------
+\begin{frame}[label=annexe4]
+  {Annexe 4 - IPv6 socle majeur de la modernisation de nos réseaux  }
+
+  \vspace{-6pt}
+  \retoursommaire
+  \vspace{4pt}
+
+
+  \begin{center}
+    \includegraphics[
+      width=\textwidth,
+      height=0.82\textheight,
+      keepaspectratio
+    ]{IPv6_socle_majeur}
+  \end{center}
+
+
+\end{frame}
+
+\end{document}
+
